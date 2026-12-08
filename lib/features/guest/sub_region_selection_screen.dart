@@ -38,7 +38,7 @@ class SubRegionSelectionScreen extends ConsumerWidget {
                     onTap: () {
                       ref.read(selectedSubRegionProvider.notifier).state =
                           region.id;
-                      context.go('/guest/regions/$governorateId/${region.id}');
+                      context.push('/guest/regions/$governorateId/${region.id}');
                     },
                   ),
                 );

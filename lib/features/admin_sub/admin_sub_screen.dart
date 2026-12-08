@@ -113,7 +113,7 @@ class SubAdminHomeScreen extends ConsumerWidget {
           ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: eventStoreLoaded && !eventStoreFailed && activeEvents.isEmpty
-            ? () => context.go('/admin/sub/create-event')
+            ? () => context.push('/admin/sub/create-event')
             : null,
         backgroundColor: AppColors.shmaghRed,
         foregroundColor: AppColors.shmaghWhite,

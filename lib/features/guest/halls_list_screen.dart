@@ -48,7 +48,7 @@ class _HallCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => DiwanCard(
     clipBehavior: Clip.antiAlias,
     child: InkWell(
-      onTap: () => context.go('/guest/halls/${hall.id}'),
+      onTap: () => context.push('/guest/halls/${hall.id}'),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

@@ -86,7 +86,7 @@ class MainAdminHomeScreen extends ConsumerWidget {
                   ),
           ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go('/admin/main/add-hall'),
+        onPressed: () => context.push('/admin/main/add-hall'),
         backgroundColor: AppColors.shmaghRed,
         foregroundColor: AppColors.shmaghWhite,
         icon: const Icon(Icons.add),

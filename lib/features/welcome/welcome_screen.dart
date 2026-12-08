@@ -72,7 +72,7 @@ class WelcomeScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: FilledButton(
-                          onPressed: () => context.go('/guest'),
+                          onPressed: () => context.push('/guest'),
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.shmaghRed,
                             foregroundColor: AppColors.shmaghWhite,
@@ -85,7 +85,7 @@ class WelcomeScreen extends StatelessWidget {
                       SizedBox(
                         width: double.infinity,
                         child: OutlinedButton(
-                          onPressed: () => context.go('/login'),
+                          onPressed: () => context.push('/login'),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: AppColors.shmaghRed,
                             side: const BorderSide(color: AppColors.shmaghRed),

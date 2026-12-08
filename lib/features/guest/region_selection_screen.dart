@@ -42,7 +42,7 @@ class RegionSelectionScreen extends ConsumerWidget {
                       ref.read(selectedGovernorateProvider.notifier).state =
                           governorate.id;
                       ref.read(selectedSubRegionProvider.notifier).state = null;
-                      context.go('/guest/regions/${governorate.id}');
+                      context.push('/guest/regions/${governorate.id}');
                     },
                     child: Center(
                       child: Text(
