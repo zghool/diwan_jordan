@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
+
+  static const _quotation =
+      'يا أبناء وبنات شعبي الوفي، يا أهل العزم والكرم، يا أحفاد بناة الوطن وحماته... إن قصة نجاح الأردن وصموده على مدى مئة عام، هي قصة شعب عظيم، لم ينكسر أمام التحديات، ولم يبخل يوماً بعطائه وتضحياته، وظلّ وفياً لقيمه ومبادئه، فاتحاً قلبه وبيته لكل مستجير ومظلوم.';
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: AppColors.shmaghWhite,
+    body: Stack(
+      children: [
+        const Positioned(
+          top: 0,
+          right: 0,
+          left: 0,
+          child: SizedBox(
+            height: 6,
+            child: ColoredBox(color: AppColors.shmaghRed),
+          ),
+        ),
+        Positioned(
+          left: 8,
+          bottom: 8,
+          child: IgnorePointer(
+            child: Opacity(
+              opacity: 0.1,
+              child: Icon(
+                Icons.coffee,
+                size: 180,
+                color: AppColors.shmaghBlack,
+              ),
+            ),
+          ),
+        ),
+        SafeArea(
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: Column(
+                    children: [
+                      const SizedBox(height: 24),
+                      const _JordanFlagPlaceholder(),
+                      const SizedBox(height: 22),
+                      const Text(
+                        _quotation,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.shmaghBlack,
+                          fontSize: 20,
+                          height: 1.8,
+                        ),
+                      ),
+                      const Spacer(),
+                      const Text(
+                        'ديوان الأردن',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: AppColors.shmaghRed,
+                          fontSize: 30,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () => context.go('/guest'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.shmaghRed,
+                            foregroundColor: AppColors.shmaghWhite,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: const Text('دخول كضيف'),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                          onPressed: () => context.go('/login'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.shmaghRed,
+                            side: const BorderSide(color: AppColors.shmaghRed),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          child: const Text('دخول المسؤولين'),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _JordanFlagPlaceholder extends StatelessWidget {
+  const _JordanFlagPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    // Replace with Image.asset('assets/images/jordan_flag.png') when asset is added.
+    return Container(
+      width: 48,
+      height: 32,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(2),
+        border: Border.all(
+          color: AppColors.shmaghBlack.withValues(alpha: 0.12),
+        ),
+      ),
+      child: const Column(
+        children: [
+          Expanded(child: ColoredBox(color: AppColors.shmaghRed)),
+          Expanded(child: ColoredBox(color: AppColors.shmaghBlack)),
+          Expanded(child: ColoredBox(color: AppColors.shmaghWhite)),
+          Expanded(child: ColoredBox(color: AppColors.oliveGreen)),
+        ],
+      ),
+    );
+  }
+}

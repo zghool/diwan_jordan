@@ -1,0 +1,45 @@
+// FAKE DATA — replace with Firebase implementation later. Keep method signatures identical.
+import '../models/hall.dart';
+
+const List<Hall> fakeHalls = [
+  Hall(
+    id: 'diwan-anjara',
+    nameAr: 'ديوان النخوة في عنجرة',
+    governorateId: 'ajloun',
+    subRegionId: 'anjara',
+    address: 'عنجرة، الشارع الرئيسي، قرب البلدية',
+    lat: 32.306944,
+    lng: 35.753611,
+    sizeSqm: 320,
+    capacity: 180,
+    subAdminId: 'sub1',
+    phone: '+962790001201',
+    email: 'anjara.diwan@example.com',
+  ),
+  Hall(
+    id: 'diwan-kufranjah',
+    nameAr: 'ديوان الوفاق في كفرنجة',
+    governorateId: 'ajloun',
+    subRegionId: 'kufranjah',
+    address: 'كفرنجة، وسط البلد، قرب السوق القديم',
+    lat: 32.30889,
+    lng: 35.70000,
+    sizeSqm: 260,
+    capacity: 140,
+    phone: '+962790001202',
+    email: 'kufranjah.diwan@example.com',
+  ),
+  Hall(
+    id: 'diwan-jerash',
+    nameAr: 'ديوان جرش للضيافة',
+    governorateId: 'jerash',
+    subRegionId: 'jerash-city',
+    address: 'جرش، شارع البلدية، الحي الشرقي',
+    lat: 32.28056,
+    lng: 35.89722,
+    sizeSqm: 400,
+    capacity: 240,
+    phone: '+962790001203',
+    email: 'jerash.diwan@example.com',
+  ),
+];

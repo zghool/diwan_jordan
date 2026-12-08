@@ -1,0 +1,366 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/placeholder_map_widget.dart';
+import '../../data/models/app_user.dart';
+import '../../data/models/governorate.dart';
+import '../../data/models/hall.dart';
+import '../../data/providers.dart';
+
+class AddHallScreen extends ConsumerStatefulWidget {
+  const AddHallScreen({super.key});
+
+  @override
+  ConsumerState<AddHallScreen> createState() => _AddHallScreenState();
+}
+
+class _AddHallScreenState extends ConsumerState<AddHallScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _addressController = TextEditingController();
+  final _sizeController = TextEditingController();
+  final _capacityController = TextEditingController();
+  final _phoneController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _subAdminUsernameController = TextEditingController();
+  final _subAdminPasswordController = TextEditingController();
+
+  String? _governorateId;
+  String? _subRegionId;
+  double? _lat;
+  double? _lng;
+  bool _isSaving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _addressController.dispose();
+    _sizeController.dispose();
+    _capacityController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _subAdminUsernameController.dispose();
+    _subAdminPasswordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_isSaving || !_formKey.currentState!.validate()) return;
+    if (_governorateId == null || _subRegionId == null) {
+      _showMessage('يرجى اختيار المحافظة والمنطقة');
+      return;
+    }
+    if (_lat == null || _lng == null) {
+      _showMessage('يرجى استخدام الموقع التجريبي');
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    final hallId = 'hall-${DateTime.now().microsecondsSinceEpoch}';
+    try {
+      // TODO(firebase): replace with real Auth + Firestore creation.
+      final subAdmin = await ref
+          .read(authRepositoryProvider)
+          .createSubAdmin(
+            username: _subAdminUsernameController.text.trim(),
+            password: _subAdminPasswordController.text,
+            hallId: hallId,
+          );
+      await ref.read(userRepositoryProvider).createUser(subAdmin);
+      final hall = Hall(
+        id: hallId,
+        nameAr: _nameController.text.trim(),
+        governorateId: _governorateId!,
+        subRegionId: _subRegionId!,
+        address: _addressController.text.trim(),
+        lat: _lat!,
+        lng: _lng!,
+        sizeSqm: double.parse(_latinDigits(_sizeController.text.trim())),
+        capacity: int.parse(_latinDigits(_capacityController.text.trim())),
+        subAdminId: subAdmin.id,
+        phone: _phoneController.text.trim(),
+        email: _emailController.text.trim(),
+      );
+      await ref.read(createdHallsProvider.notifier).addHall(hall);
+      ref.read(createdSubAdminUsersProvider.notifier).state = [
+        ...ref.read(createdSubAdminUsersProvider),
+        subAdmin,
+      ];
+
+      if (!mounted) return;
+      _showMessage('تمت إضافة الديوان بنجاح');
+      context.go('/admin/main');
+    } on StateError catch (error) {
+      if (mounted) _showMessage(error.message);
+    } catch (_) {
+      if (mounted) _showMessage('تعذّر إضافة الديوان. يرجى المحاولة مرة أخرى.');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  String? _required(String? value, String label) =>
+      value == null || value.trim().isEmpty ? 'أدخل $label' : null;
+
+  String? _positiveNumber(String? value, {required bool integer}) {
+    if (value == null || value.trim().isEmpty) return 'أدخل قيمة صحيحة';
+    final normalizedValue = _latinDigits(value.trim());
+    final number = integer
+        ? int.tryParse(normalizedValue)
+        : double.tryParse(normalizedValue);
+    if (number == null || number <= 0) return 'أدخل رقمًا أكبر من صفر';
+    return null;
+  }
+
+  String _latinDigits(String value) => value
+      .replaceAll('٠', '0')
+      .replaceAll('١', '1')
+      .replaceAll('٢', '2')
+      .replaceAll('٣', '3')
+      .replaceAll('٤', '4')
+      .replaceAll('٥', '5')
+      .replaceAll('٦', '6')
+      .replaceAll('٧', '7')
+      .replaceAll('٨', '8')
+      .replaceAll('٩', '9');
+
+  Widget _textField({
+    required TextEditingController controller,
+    required String label,
+    required String? Function(String?) validator,
+    TextInputType? keyboardType,
+    bool obscureText = false,
+    TextDirection? textDirection,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: TextFormField(
+      controller: controller,
+      keyboardType: keyboardType,
+      obscureText: obscureText,
+      textDirection: textDirection,
+      decoration: InputDecoration(
+        labelText: label,
+        border: const OutlineInputBorder(),
+      ),
+      validator: validator,
+    ),
+  );
+
+  Widget _governorateField(List<Governorate> governorates) =>
+      DropdownButtonFormField<String>(
+        initialValue: _governorateId,
+        decoration: const InputDecoration(
+          labelText: 'المحافظة',
+          border: OutlineInputBorder(),
+        ),
+        items: governorates
+            .map(
+              (governorate) => DropdownMenuItem<String>(
+                value: governorate.id,
+                child: Text(governorate.nameAr),
+              ),
+            )
+            .toList(),
+        validator: (value) => value == null ? 'اختر المحافظة' : null,
+        onChanged: (value) => setState(() {
+          _governorateId = value;
+          _subRegionId = null;
+        }),
+      );
+
+  Widget _subRegionField() {
+    if (_governorateId == null) {
+      return const Padding(
+        padding: EdgeInsets.only(top: 14, bottom: 14),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: 'المنطقة',
+            border: OutlineInputBorder(),
+          ),
+          child: Text('اختر المحافظة أولاً'),
+        ),
+      );
+    }
+
+    return ref
+        .watch(subRegionsProvider(_governorateId!))
+        .when(
+          loading: () => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text('جار تحميل المناطق...'),
+          ),
+          error: (error, stackTrace) => const Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text('تعذّر تحميل المناطق.'),
+          ),
+          data: (regions) => Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 14),
+            child: DropdownButtonFormField<String>(
+              initialValue: _subRegionId,
+              decoration: const InputDecoration(
+                labelText: 'المنطقة',
+                border: OutlineInputBorder(),
+              ),
+              items: regions
+                  .map(
+                    (region) => DropdownMenuItem<String>(
+                      value: region.id,
+                      child: Text(region.nameAr),
+                    ),
+                  )
+                  .toList(),
+              validator: (value) => value == null ? 'اختر المنطقة' : null,
+              onChanged: (value) => setState(() => _subRegionId = value),
+            ),
+          ),
+        );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    if (user?.role != UserRole.mainAdmin) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('إضافة ديوان')),
+        body: const Center(
+          child: Text('ليس لديك صلاحية الوصول إلى هذه الصفحة.'),
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('إضافة ديوان')),
+      body: ref
+          .watch(governoratesProvider)
+          .when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (error, stackTrace) => const Center(
+              child: Text('تعذّر تحميل المحافظات. يرجى المحاولة مرة أخرى.'),
+            ),
+            data: (governorates) {
+              if (governorates.isEmpty) {
+                return const Center(child: Text('لا توجد محافظات متاحة.'));
+              }
+              return Form(
+                key: _formKey,
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    _textField(
+                      controller: _nameController,
+                      label: 'اسم الديوان',
+                      validator: (value) => _required(value, 'اسم الديوان'),
+                    ),
+                    _governorateField(governorates),
+                    _subRegionField(),
+                    const SizedBox(height: 14),
+                    _textField(
+                      controller: _addressController,
+                      label: 'العنوان',
+                      validator: (value) => _required(value, 'العنوان'),
+                    ),
+                    _textField(
+                      controller: _sizeController,
+                      label: 'المساحة بالمتر المربع',
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      validator: (value) =>
+                          _positiveNumber(value, integer: false),
+                    ),
+                    _textField(
+                      controller: _capacityController,
+                      label: 'السعة بالأشخاص',
+                      keyboardType: TextInputType.number,
+                      validator: (value) =>
+                          _positiveNumber(value, integer: true),
+                    ),
+                    _textField(
+                      controller: _phoneController,
+                      label: 'رقم الهاتف',
+                      keyboardType: TextInputType.phone,
+                      textDirection: TextDirection.ltr,
+                      validator: (value) => _required(value, 'رقم الهاتف'),
+                    ),
+                    _textField(
+                      controller: _emailController,
+                      label: 'البريد الإلكتروني',
+                      keyboardType: TextInputType.emailAddress,
+                      textDirection: TextDirection.ltr,
+                      validator: (value) {
+                        final requiredError = _required(
+                          value,
+                          'البريد الإلكتروني',
+                        );
+                        if (requiredError != null) return requiredError;
+                        if (!value!.contains('@')) {
+                          return 'أدخل بريدًا إلكترونيًا صحيحًا';
+                        }
+                        return null;
+                      },
+                    ),
+                    _textField(
+                      controller: _subAdminUsernameController,
+                      label: 'اسم مستخدم المسؤول الفرعي',
+                      textDirection: TextDirection.ltr,
+                      validator: (value) => _required(value, 'اسم المستخدم'),
+                    ),
+                    _textField(
+                      controller: _subAdminPasswordController,
+                      label: 'كلمة مرور المسؤول الفرعي',
+                      obscureText: true,
+                      textDirection: TextDirection.ltr,
+                      validator: (value) => _required(value, 'كلمة المرور'),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'موقع الديوان',
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 10),
+                    PlaceholderMapWidget(lat: _lat ?? 0, lng: _lng ?? 0),
+                    if (_lat == null)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 6),
+                        child: Text('لم يتم تحديد موقع بعد'),
+                      ),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: () => setState(() {
+                        _lat = 32.3326;
+                        _lng = 35.7517;
+                      }),
+                      icon: const Icon(Icons.my_location),
+                      label: const Text('استخدم موقعاً تجريبياً'),
+                    ),
+                    const SizedBox(height: 18),
+                    FilledButton(
+                      onPressed: _isSaving ? null : _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.shmaghRed,
+                        foregroundColor: AppColors.shmaghWhite,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: _isSaving
+                          ? const SizedBox.square(
+                              dimension: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('حفظ الديوان'),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+    );
+  }
+}
