@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/diwan_card.dart';
+import '../../data/models/guest_region_selection.dart';
 import '../../data/providers.dart';
 import 'guest_state_widgets.dart';
 
@@ -35,10 +36,31 @@ class SubRegionSelectionScreen extends ConsumerWidget {
                   child: ListTile(
                     title: Text(region.nameAr),
                     trailing: const Icon(Icons.chevron_left),
-                    onTap: () {
-                      ref.read(selectedSubRegionProvider.notifier).state =
-                          region.id;
-                      context.push('/guest/regions/$governorateId/${region.id}');
+                    onTap: () async {
+                      try {
+                        await ref
+                            .read(guestRegionPreferencesRepositoryProvider)
+                            .saveSelection(
+                              GuestRegionSelection(
+                                governorateId: governorateId,
+                                subRegionId: region.id,
+                              ),
+                            );
+                        ref.read(selectedGovernorateProvider.notifier).state =
+                            governorateId;
+                        ref.read(selectedSubRegionProvider.notifier).state =
+                            region.id;
+                        ref.invalidate(guestRegionSelectionProvider);
+                        if (!context.mounted) return;
+                        context.go('/guest/home/$governorateId/${region.id}');
+                      } catch (_) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('تعذّر حفظ المنطقة. حاول مرة أخرى.'),
+                          ),
+                        );
+                      }
                     },
                   ),
                 );

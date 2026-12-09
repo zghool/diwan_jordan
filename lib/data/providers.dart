@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'models/app_user.dart';
+import 'models/guest_region_selection.dart';
 import 'models/governorate.dart';
 import 'models/hall.dart';
 import 'models/sub_region.dart';
@@ -14,6 +15,9 @@ import 'repositories/fake/fake_sub_region_repository.dart';
 import 'repositories/fake/fake_user_repository.dart';
 import 'repositories/governorate_repository.dart';
 import 'repositories/hall_repository.dart';
+import 'repositories/android_guest_region_preferences_repository.dart';
+import 'repositories/fake/fake_guest_region_preferences_repository.dart';
+import 'repositories/guest_region_preferences_repository.dart';
 import 'repositories/sub_region_repository.dart';
 import 'repositories/user_repository.dart';
 
@@ -45,6 +49,14 @@ final hallRepositoryProvider = Provider<HallRepository>(
 final eventRepositoryProvider = Provider<EventRepository>(
   (ref) => FakeEventRepository(),
 );
+final fakeGuestRegionPreferencesRepositoryProvider =
+    Provider<FakeGuestRegionPreferencesRepository>(
+      (ref) => FakeGuestRegionPreferencesRepository(),
+    );
+final guestRegionPreferencesRepositoryProvider =
+    Provider<GuestRegionPreferencesRepository>(
+      (ref) => const AndroidGuestRegionPreferencesRepository(),
+    );
 final fakeUserRepositoryProvider = Provider<FakeUserRepository>(
   (ref) => FakeUserRepository(),
 );
@@ -62,6 +74,10 @@ final selectedGovernorateProvider = StateProvider<String?>((ref) => null);
 final selectedSubRegionProvider = StateProvider<String?>((ref) => null);
 final currentUserProvider = StateProvider<AppUser?>((ref) => null);
 final createdSubAdminUsersProvider = StateProvider<List<AppUser>>((ref) => []);
+
+final guestRegionSelectionProvider = FutureProvider<GuestRegionSelection?>(
+  (ref) => ref.watch(guestRegionPreferencesRepositoryProvider).getSelection(),
+);
 
 final governoratesProvider = FutureProvider<List<Governorate>>(
   (ref) => ref.watch(governorateRepositoryProvider).getGovernorates(),

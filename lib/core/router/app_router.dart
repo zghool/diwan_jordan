@@ -8,6 +8,7 @@ import '../../features/admin_sub/create_event_screen.dart';
 import '../../features/auth/auth_screen.dart';
 import '../../features/events/events_screen.dart';
 import '../../features/guest/hall_details_screen.dart';
+import '../../features/guest/guest_home_screen.dart';
 import '../../features/guest/halls_list_screen.dart';
 import '../../features/guest/region_selection_screen.dart';
 import '../../features/guest/sub_region_selection_screen.dart';
@@ -23,6 +24,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/guest',
       builder: (context, state) => const RegionSelectionScreen(),
+    ),
+    GoRoute(
+      path: '/guest/home/:govId/:subId',
+      builder: (context, state) => GuestHomeScreen(
+        governorateId: state.pathParameters['govId']!,
+        subRegionId: state.pathParameters['subId']!,
+      ),
     ),
     GoRoute(
       path: '/guest/regions/:govId',

@@ -1,16 +1,45 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../data/providers.dart';
+import '../guest/guest_home_screen.dart';
+import '../guest/guest_state_widgets.dart';
 
-class WelcomeScreen extends StatelessWidget {
+class WelcomeScreen extends ConsumerWidget {
   const WelcomeScreen({super.key});
 
   static const _quotation =
       'يا أبناء وبنات شعبي الوفي، يا أهل العزم والكرم، يا أحفاد بناة الوطن وحماته... إن قصة نجاح الأردن وصموده على مدى مئة عام، هي قصة شعب عظيم، لم ينكسر أمام التحديات، ولم يبخل يوماً بعطائه وتضحياته، وظلّ وفياً لقيمه ومبادئه، فاتحاً قلبه وبيته لكل مستجير ومظلوم.';
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(guestRegionSelectionProvider, (previous, next) {
+      next.whenData((selection) {
+        if (selection == null) return;
+        ref.read(selectedGovernorateProvider.notifier).state =
+            selection.governorateId;
+        ref.read(selectedSubRegionProvider.notifier).state =
+            selection.subRegionId;
+      });
+    });
+
+    return ref
+        .watch(guestRegionSelectionProvider)
+        .when(
+          loading: () => const Scaffold(body: GuestLoadingView()),
+          error: (error, stackTrace) => _buildWelcome(context),
+          data: (selection) => selection == null
+              ? _buildWelcome(context)
+              : GuestHomeScreen(
+                  governorateId: selection.governorateId,
+                  subRegionId: selection.subRegionId,
+                ),
+        );
+  }
+
+  Widget _buildWelcome(BuildContext context) => Scaffold(
     backgroundColor: AppColors.shmaghWhite,
     body: Stack(
       children: [
