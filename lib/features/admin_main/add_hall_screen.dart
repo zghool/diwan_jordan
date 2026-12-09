@@ -60,7 +60,6 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
     setState(() => _isSaving = true);
     final hallId = 'hall-${DateTime.now().microsecondsSinceEpoch}';
     try {
-      // TODO(firebase): replace with real Auth + Firestore creation.
       final subAdmin = await ref
           .read(authRepositoryProvider)
           .createSubAdmin(

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "907318611113",
+    "project_id": "nashmy-jo",
+    "storage_bucket": "nashmy-jo.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:907318611113:android:ed52eb092e08ee3846adb8",
+        "android_client_info": {
+          "package_name": "nshmy.jo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgsVokSjHVPTA32F3Gz_LQPnNh4mm_F3w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

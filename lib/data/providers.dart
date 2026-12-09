@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'models/app_user.dart';
 import 'models/guest_region_selection.dart';
@@ -6,20 +8,22 @@ import 'models/governorate.dart';
 import 'models/hall.dart';
 import 'models/sub_region.dart';
 import 'repositories/auth_repository.dart';
+import 'repositories/firebase/firebase_auth_repository.dart';
+import 'repositories/firebase/firebase_event_repository.dart';
+import 'repositories/firebase/firebase_governorate_repository.dart';
+import 'repositories/firebase/firebase_hall_repository.dart';
+import 'repositories/firebase/firebase_sub_region_repository.dart';
+import 'repositories/firebase/firebase_user_repository.dart';
 import 'repositories/event_repository.dart';
-import 'repositories/fake/fake_auth_repository.dart';
-import 'repositories/fake/fake_event_repository.dart';
-import 'repositories/fake/fake_governorate_repository.dart';
-import 'repositories/fake/fake_hall_repository.dart';
-import 'repositories/fake/fake_sub_region_repository.dart';
-import 'repositories/fake/fake_user_repository.dart';
 import 'repositories/governorate_repository.dart';
 import 'repositories/hall_repository.dart';
-import 'repositories/android_guest_region_preferences_repository.dart';
 import 'repositories/fake/fake_guest_region_preferences_repository.dart';
 import 'repositories/guest_region_preferences_repository.dart';
+import 'repositories/android_guest_region_preferences_repository.dart';
 import 'repositories/sub_region_repository.dart';
 import 'repositories/user_repository.dart';
+import 'repositories/firebase/firebase_initial_data_repository.dart';
+import 'repositories/initial_data_repository.dart';
 
 class CreatedHallsNotifier extends StateNotifier<List<Hall>> {
   CreatedHallsNotifier(this._repository) : super(const []);
@@ -37,17 +41,26 @@ final createdHallsProvider =
       (ref) => CreatedHallsNotifier(ref.read(hallRepositoryProvider)),
     );
 
+final firebaseFirestoreProvider = Provider<FirebaseFirestore>(
+  (ref) => FirebaseFirestore.instance,
+);
+final firebaseAuthProvider = Provider<FirebaseAuth>(
+  (ref) => FirebaseAuth.instance,
+);
 final governorateRepositoryProvider = Provider<GovernorateRepository>(
-  (ref) => FakeGovernorateRepository(),
+  (ref) => FirebaseGovernorateRepository(ref.watch(firebaseFirestoreProvider)),
 );
 final subRegionRepositoryProvider = Provider<SubRegionRepository>(
-  (ref) => FakeSubRegionRepository(),
+  (ref) => FirebaseSubRegionRepository(ref.watch(firebaseFirestoreProvider)),
 );
 final hallRepositoryProvider = Provider<HallRepository>(
-  (ref) => FakeHallRepository(),
+  (ref) => FirebaseHallRepository(ref.watch(firebaseFirestoreProvider)),
 );
 final eventRepositoryProvider = Provider<EventRepository>(
-  (ref) => FakeEventRepository(),
+  (ref) => FirebaseEventRepository(ref.watch(firebaseFirestoreProvider)),
+);
+final initialDataRepositoryProvider = Provider<InitialDataRepository>(
+  (ref) => FirebaseInitialDataRepository(ref.watch(firebaseFirestoreProvider)),
 );
 final fakeGuestRegionPreferencesRepositoryProvider =
     Provider<FakeGuestRegionPreferencesRepository>(
@@ -57,17 +70,14 @@ final guestRegionPreferencesRepositoryProvider =
     Provider<GuestRegionPreferencesRepository>(
       (ref) => const AndroidGuestRegionPreferencesRepository(),
     );
-final fakeUserRepositoryProvider = Provider<FakeUserRepository>(
-  (ref) => FakeUserRepository(),
-);
 final userRepositoryProvider = Provider<UserRepository>(
-  (ref) => ref.watch(fakeUserRepositoryProvider),
-);
-final fakeAuthRepositoryProvider = Provider<FakeAuthRepository>(
-  (ref) => FakeAuthRepository(),
+  (ref) => FirebaseUserRepository(ref.watch(firebaseFirestoreProvider)),
 );
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => ref.watch(fakeAuthRepositoryProvider),
+  (ref) => FirebaseAuthRepository(
+    ref.watch(firebaseAuthProvider),
+    ref.watch(firebaseFirestoreProvider),
+  ),
 );
 
 final selectedGovernorateProvider = StateProvider<String?>((ref) => null);

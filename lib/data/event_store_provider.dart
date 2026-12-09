@@ -19,7 +19,6 @@ class EventStoreNotifier extends StateNotifier<List<DiwanEvent>> {
   }
 
   Future<void> addEvent(DiwanEvent event) async {
-    // TODO(firestore): persist the event when Firestore is configured.
     await _repository.createEvent(event);
     state = [...state, event];
   }

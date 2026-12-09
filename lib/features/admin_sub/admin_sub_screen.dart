@@ -41,7 +41,9 @@ class SubAdminHomeScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'تسجيل الخروج',
-            onPressed: () {
+            onPressed: () async {
+              await ref.read(authRepositoryProvider).signOut();
+              if (!context.mounted) return;
               ref.read(currentUserProvider.notifier).state = null;
               context.go('/');
             },

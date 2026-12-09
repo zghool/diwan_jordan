@@ -38,6 +38,15 @@ class _AuthScreenState extends ConsumerState<LoginScreen> {
         _showError('اسم المستخدم أو كلمة المرور غير صحيحة');
         return;
       }
+      if (user.role == UserRole.mainAdmin) {
+        try {
+          await ref.read(initialDataRepositoryProvider).seedMissingData();
+        } catch (_) {
+          if (!mounted) return;
+          _showError('تم تسجيل الدخول، لكن تعذّر تحميل البيانات الأولية.');
+        }
+      }
+      if (!mounted) return;
       ref.read(currentUserProvider.notifier).state = user;
       context.go(
         user.role == UserRole.mainAdmin ? '/admin/main' : '/admin/sub',
@@ -103,12 +112,6 @@ class _AuthScreenState extends ConsumerState<LoginScreen> {
                   onFieldSubmitted: (_) => _submit(),
                 ),
                 const SizedBox(height: 14),
-                const Text(
-                  'بيانات تجريبية: المسؤول الرئيسي admin / 123456، والمسؤول الفرعي sub1 / 123456',
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.rtl,
-                  style: TextStyle(color: AppColors.charcoal),
-                ),
                 const SizedBox(height: 24),
                 FilledButton(
                   onPressed: _isSubmitting ? null : _submit,
