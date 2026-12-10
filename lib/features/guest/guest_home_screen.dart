@@ -26,15 +26,32 @@ class GuestHomeScreen extends ConsumerWidget {
     final events = ref.watch(eventStoreProvider);
     final eventsLoaded = ref.watch(eventStoreLoadedProvider);
     final eventsFailed = ref.watch(eventStoreFailedProvider);
+    final subRegionsAsync = ref.watch(subRegionsProvider(governorateId));
+    final regionName = subRegionsAsync.maybeWhen(
+      data: (regions) {
+        for (final region in regions) {
+          if (region.id == subRegionId) return region.nameAr;
+        }
+        return 'منطقتك';
+      },
+      orElse: () => 'منطقتك',
+    );
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مناسبات منطقتك'),
+        title: const SizedBox.shrink(),
         actions: [
-          IconButton(
-            tooltip: 'تغيير المنطقة',
+          TextButton.icon(
+            onPressed: () => context.go('/'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.shmaghWhite),
+            icon: const Icon(Icons.logout),
+            label: const Text('تسجيل الخروج'),
+          ),
+          TextButton.icon(
             onPressed: () => context.push('/guest'),
+            style: TextButton.styleFrom(foregroundColor: AppColors.shmaghWhite),
             icon: const Icon(Icons.location_on_outlined),
+            label: const Text('تغيير المنطقة'),
           ),
         ],
       ),
@@ -67,6 +84,17 @@ class GuestHomeScreen extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
             children: [
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.icon(
+                  onPressed: () => context.push(
+                    '/guest/services/$governorateId/$subRegionId',
+                  ),
+                  icon: const Icon(Icons.handyman_outlined),
+                  label: Text('اطلب خدمة في $regionName'),
+                ),
+              ),
+              const SizedBox(height: 20),
               Text(
                 'الفعاليات القائمة والقريبة خلال الساعات الست القادمة',
                 style: Theme.of(

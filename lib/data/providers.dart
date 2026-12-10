@@ -7,6 +7,7 @@ import 'models/guest_region_selection.dart';
 import 'models/governorate.dart';
 import 'models/hall.dart';
 import 'models/sub_region.dart';
+import 'models/service_worker.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/firebase/firebase_auth_repository.dart';
 import 'repositories/firebase/firebase_event_repository.dart';
@@ -14,6 +15,7 @@ import 'repositories/firebase/firebase_governorate_repository.dart';
 import 'repositories/firebase/firebase_hall_repository.dart';
 import 'repositories/firebase/firebase_sub_region_repository.dart';
 import 'repositories/firebase/firebase_user_repository.dart';
+import 'repositories/firebase/firebase_service_worker_repository.dart';
 import 'repositories/event_repository.dart';
 import 'repositories/governorate_repository.dart';
 import 'repositories/hall_repository.dart';
@@ -22,6 +24,7 @@ import 'repositories/guest_region_preferences_repository.dart';
 import 'repositories/android_guest_region_preferences_repository.dart';
 import 'repositories/sub_region_repository.dart';
 import 'repositories/user_repository.dart';
+import 'repositories/service_worker_repository.dart';
 import 'repositories/firebase/firebase_initial_data_repository.dart';
 import 'repositories/initial_data_repository.dart';
 
@@ -73,6 +76,9 @@ final guestRegionPreferencesRepositoryProvider =
 final userRepositoryProvider = Provider<UserRepository>(
   (ref) => FirebaseUserRepository(ref.watch(firebaseFirestoreProvider)),
 );
+final serviceWorkerRepositoryProvider = Provider<ServiceWorkerRepository>(
+  (ref) => FirebaseServiceWorkerRepository(ref.watch(firebaseFirestoreProvider)),
+);
 final authRepositoryProvider = Provider<AuthRepository>(
   (ref) => FirebaseAuthRepository(
     ref.watch(firebaseAuthProvider),
@@ -83,6 +89,9 @@ final authRepositoryProvider = Provider<AuthRepository>(
 final selectedGovernorateProvider = StateProvider<String?>((ref) => null);
 final selectedSubRegionProvider = StateProvider<String?>((ref) => null);
 final currentUserProvider = StateProvider<AppUser?>((ref) => null);
+final workersProvider = FutureProvider<List<ServiceWorker>>(
+  (ref) => ref.watch(serviceWorkerRepositoryProvider).getWorkers(),
+);
 final createdSubAdminUsersProvider = StateProvider<List<AppUser>>((ref) => []);
 
 final guestRegionSelectionProvider = FutureProvider<GuestRegionSelection?>(

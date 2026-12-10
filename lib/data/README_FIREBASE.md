@@ -42,6 +42,7 @@ Firebase Authentication يتطلب بريدًا وكلمة مرور. تبقي ش
 - `halls/{id}` — يتضمن `governorateId` و`subRegionId` و`subAdminId`
 - `events/{id}` — يتضمن `hallId` و`type` و`startAt` و`endAt` و`isActive` و`createdBy`
 - `users/{uid}` — يتضمن `role` و`username` و`hallId`
+- `workers/{workerId}` — يتضمن `name` و`phone` و`birthday` و`serviceId` و`governorateId` و`subRegionId`
 
 إنشاء حساب مسؤول فرعي يتم عبر Firebase Authentication على نسخة ثانوية من Firebase لتبقى جلسة المسؤول الرئيسي فعالة. ثم يحفظ التطبيق ملفه في `users` ويربط UID الخاص به بالديوان.
 
@@ -49,5 +50,6 @@ Firebase Authentication يتطلب بريدًا وكلمة مرور. تبقي ش
 
 - لا تضع كلمات مرور أو مفاتيح خدمة Firebase في المستودع. ملف `google-services.json` إعداد عميل Android وليس مفتاح خدمة؛ تحكم الوصول الفعلي يتم بقواعد Firestore.
 - قواعد `firestore.rules` تسمح بقراءة بيانات الدواوين والمناسبات للزوار، وتحصر الكتابة على المسؤول الرئيسي أو المسؤول الفرعي ضمن ديوانه.
+- يستطيع الزوار قراءة مجموعة `workers`، بينما تقتصر إضافتها وتعديلها وحذفها على المسؤول الرئيسي. بعد تحديث القواعد انشرها بالأمر `firebase deploy --only firestore:rules --project nashmy-jo`.
 - بيانات اختيار المنطقة تبقى محفوظة محليًا على Android.
 - تهيئة الخط والخرائط والإشعارات مستقلة عن Firebase وتبقى حسب إعداداتها الحالية.

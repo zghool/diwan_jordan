@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/admin_main/add_hall_screen.dart';
+import '../../features/admin_main/add_worker_screen.dart';
 import '../../features/admin_main/admin_main_screen.dart';
+import '../../features/admin_main/worker_management_screen.dart';
 import '../../features/admin_sub/admin_sub_screen.dart';
 import '../../features/admin_sub/create_event_screen.dart';
 import '../../features/auth/auth_screen.dart';
@@ -12,6 +14,7 @@ import '../../features/guest/guest_home_screen.dart';
 import '../../features/guest/halls_list_screen.dart';
 import '../../features/guest/region_selection_screen.dart';
 import '../../features/guest/sub_region_selection_screen.dart';
+import '../../features/guest/service_directory_screen.dart';
 import '../../features/halls/halls_screen.dart';
 import '../../features/welcome/welcome_screen.dart';
 
@@ -28,6 +31,13 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/guest/home/:govId/:subId',
       builder: (context, state) => GuestHomeScreen(
+        governorateId: state.pathParameters['govId']!,
+        subRegionId: state.pathParameters['subId']!,
+      ),
+    ),
+    GoRoute(
+      path: '/guest/services/:govId/:subId',
+      builder: (context, state) => ServiceDirectoryScreen(
         governorateId: state.pathParameters['govId']!,
         subRegionId: state.pathParameters['subId']!,
       ),
@@ -53,6 +63,14 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/admin/main/add-hall',
       builder: (context, state) => const AddHallScreen(),
+    ),
+    GoRoute(
+      path: '/admin/main/workers/add',
+      builder: (context, state) => const AddWorkerScreen(),
+    ),
+    GoRoute(
+      path: '/admin/main/workers',
+      builder: (context, state) => const WorkerManagementScreen(),
     ),
     GoRoute(
       path: '/admin/main',

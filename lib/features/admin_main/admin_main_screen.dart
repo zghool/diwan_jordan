@@ -58,16 +58,38 @@ class MainAdminHomeScreen extends ConsumerWidget {
             error: (error, stackTrace) => const Center(
               child: Text('تعذّر تحميل الدواوين. يرجى المحاولة مرة أخرى.'),
             ),
-            data: (halls) => halls.isEmpty
-                ? const Center(child: Text('لا توجد دواوين مسجلة بعد.'))
-                : ListView.separated(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: halls.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final hall = halls[index];
-                      return DiwanCard(
+            data: (halls) => ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                DiwanCard(
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppColors.sandBeige,
+                      child: Icon(
+                        Icons.engineering_outlined,
+                        color: AppColors.shmaghRed,
+                      ),
+                    ),
+                    title: const Text(
+                      'إدارة مقدمي الخدمات',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: const Text('إضافة مقدمي الخدمات بحسب منطقتهم'),
+                    trailing: const Icon(Icons.chevron_left),
+                    onTap: () => context.push('/admin/main/workers'),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (halls.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.all(20),
+                    child: Center(child: Text('لا توجد دواوين مسجلة بعد.')),
+                  )
+                else
+                  for (final hall in halls)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: DiwanCard(
                         child: ListTile(
                           leading: const CircleAvatar(
                             backgroundColor: AppColors.sandBeige,
@@ -83,9 +105,10 @@ class MainAdminHomeScreen extends ConsumerWidget {
                           isThreeLine: true,
                           trailing: const Icon(Icons.chevron_left),
                         ),
-                      );
-                    },
-                  ),
+                      ),
+                    ),
+              ],
+            ),
           ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/admin/main/add-hall'),

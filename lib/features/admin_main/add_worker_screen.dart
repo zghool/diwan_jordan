@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/models/app_user.dart';
+import '../../data/models/governorate.dart';
+import '../../data/models/service_worker.dart';
+import '../../data/models/sub_region.dart';
+import '../../data/providers.dart';
+import '../guest/service_catalog.dart';
+
+class AddWorkerScreen extends ConsumerStatefulWidget {
+  const AddWorkerScreen({super.key});
+
+  @override
+  ConsumerState<AddWorkerScreen> createState() => _AddWorkerScreenState();
+}
+
+class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  String? _governorateId;
+  String? _subRegionId;
+  String _serviceId = diwanServices.first.id;
+  DateTime? _birthday;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickBirthday() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      locale: const Locale('ar'),
+      initialDate: _birthday ?? DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1920),
+      lastDate: now,
+      helpText: 'اختر تاريخ الميلاد',
+      cancelText: 'إلغاء',
+      confirmText: 'اختيار',
+    );
+    if (picked != null) setState(() => _birthday = picked);
+  }
+
+  Future<void> _submit() async {
+    if (_saving || !_formKey.currentState!.validate()) return;
+    if (_governorateId == null || _subRegionId == null || _birthday == null) {
+      _showMessage('يرجى اختيار المحافظة والمنطقة وتاريخ الميلاد');
+      return;
+    }
+    setState(() => _saving = true);
+    final worker = ServiceWorker(
+      id: 'worker-${DateTime.now().microsecondsSinceEpoch}',
+      name: _nameController.text.trim(),
+      phone: _phoneController.text.trim(),
+      birthday: _birthday!,
+      serviceId: _serviceId,
+      governorateId: _governorateId!,
+      subRegionId: _subRegionId!,
+    );
+    try {
+      await ref.read(serviceWorkerRepositoryProvider).addWorker(worker);
+      ref.invalidate(workersProvider);
+      if (!mounted) return;
+      _showMessage('تمت إضافة مقدم الخدمة بنجاح');
+      context.go('/admin/main/workers');
+    } catch (_) {
+      if (mounted) {
+        _showMessage('تعذّرت إضافة مقدم الخدمة. يرجى المحاولة مرة أخرى.');
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (ref.watch(currentUserProvider)?.role != UserRole.mainAdmin) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('إضافة مقدم خدمة')),
+        body: Center(
+          child: FilledButton(
+            onPressed: () => context.go('/login'),
+            child: const Text('يرجى تسجيل الدخول للمتابعة'),
+          ),
+        ),
+      );
+    }
+
+    final governoratesAsync = ref.watch(governoratesProvider);
+    final subRegionsAsync = _governorateId == null
+        ? null
+        : ref.watch(subRegionsProvider(_governorateId!));
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('إضافة مقدم خدمة')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            TextFormField(
+              controller: _nameController,
+              decoration: const InputDecoration(
+                labelText: 'اسم مقدم الخدمة',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) =>
+                  value == null || value.trim().isEmpty ? 'أدخل الاسم' : null,
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'رقم الهاتف',
+                border: OutlineInputBorder(),
+              ),
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? 'أدخل رقم الهاتف'
+                  : null,
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<String>(
+              key: ValueKey(_serviceId),
+              initialValue: _serviceId,
+              decoration: const InputDecoration(
+                labelText: 'نوع الخدمة',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final service in diwanServices)
+                  DropdownMenuItem(
+                    value: service.id,
+                    child: Text(service.nameAr),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) setState(() => _serviceId = value);
+              },
+            ),
+            const SizedBox(height: 14),
+            governoratesAsync.when(
+              loading: () => const LinearProgressIndicator(),
+              error: (error, stackTrace) => const Text(
+                'تعذّر تحميل المحافظات. يرجى المحاولة مرة أخرى.',
+              ),
+              data: (governorates) => _governorateDropdown(governorates),
+            ),
+            const SizedBox(height: 14),
+            if (subRegionsAsync == null)
+              const Text('اختر المحافظة أولًا')
+            else
+              subRegionsAsync.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (error, stackTrace) => const Text(
+                  'تعذّر تحميل المناطق. يرجى المحاولة مرة أخرى.',
+                ),
+                data: (regions) => _subRegionDropdown(regions),
+              ),
+            const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: _pickBirthday,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(
+                _birthday == null
+                    ? 'اختر تاريخ الميلاد'
+                    : 'تاريخ الميلاد: ${_birthday!.year}/${_birthday!.month}/${_birthday!.day}',
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: _saving ? null : _submit,
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save_outlined),
+              label: Text(_saving ? 'جار الحفظ...' : 'حفظ مقدم الخدمة'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _governorateDropdown(List<Governorate> governorates) =>
+      DropdownButtonFormField<String>(
+        key: ValueKey(_governorateId),
+        initialValue: _governorateId,
+        decoration: const InputDecoration(
+          labelText: 'المحافظة',
+          border: OutlineInputBorder(),
+        ),
+        items: [
+          for (final governorate in governorates)
+            DropdownMenuItem(
+              value: governorate.id,
+              child: Text(governorate.nameAr),
+            ),
+        ],
+        validator: (value) => value == null ? 'اختر المحافظة' : null,
+        onChanged: (value) => setState(() {
+          _governorateId = value;
+          _subRegionId = null;
+        }),
+      );
+
+  Widget _subRegionDropdown(List<SubRegion> regions) =>
+      DropdownButtonFormField<String>(
+        key: ValueKey(_subRegionId),
+        initialValue: _subRegionId,
+        decoration: const InputDecoration(
+          labelText: 'المنطقة',
+          border: OutlineInputBorder(),
+        ),
+        items: [
+          for (final region in regions)
+            DropdownMenuItem(value: region.id, child: Text(region.nameAr)),
+        ],
+        validator: (value) => value == null ? 'اختر المنطقة' : null,
+        onChanged: (value) => setState(() => _subRegionId = value),
+      );
+}

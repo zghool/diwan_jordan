@@ -51,6 +51,11 @@ service cloud.firestore {
       allow create, update, delete: if isMainAdmin();
     }
 
+    match /workers/{workerId} {
+      allow read: if true;
+      allow create, update, delete: if isMainAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
