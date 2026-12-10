@@ -21,7 +21,12 @@ import '../../features/welcome/welcome_screen.dart';
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const WelcomeScreen()),
+    GoRoute(
+      path: '/',
+      builder: (context, state) => WelcomeScreen(
+        showWelcome: state.uri.queryParameters['welcome'] == '1',
+      ),
+    ),
     GoRoute(path: '/auth', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(

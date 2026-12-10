@@ -8,13 +8,17 @@ import '../guest/guest_home_screen.dart';
 import '../guest/guest_state_widgets.dart';
 
 class WelcomeScreen extends ConsumerWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({this.showWelcome = false, super.key});
+
+  final bool showWelcome;
 
   static const _quotation =
       'يا أبناء وبنات شعبي الوفي، يا أهل العزم والكرم، يا أحفاد بناة الوطن وحماته... إن قصة نجاح الأردن وصموده على مدى مئة عام، هي قصة شعب عظيم، لم ينكسر أمام التحديات، ولم يبخل يوماً بعطائه وتضحياته، وظلّ وفياً لقيمه ومبادئه، فاتحاً قلبه وبيته لكل مستجير ومظلوم.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (showWelcome) return _buildWelcome(context);
+
     ref.listen(guestRegionSelectionProvider, (previous, next) {
       next.whenData((selection) {
         if (selection == null) return;

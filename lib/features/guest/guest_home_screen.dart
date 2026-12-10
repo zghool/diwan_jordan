@@ -40,13 +40,14 @@ class GuestHomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const SizedBox.shrink(),
+        leadingWidth: 150,
+        leading: TextButton.icon(
+          onPressed: () => context.go('/?welcome=1'),
+          style: TextButton.styleFrom(foregroundColor: AppColors.shmaghWhite),
+          icon: const Icon(Icons.logout),
+          label: const Text('تسجيل الخروج', maxLines: 1),
+        ),
         actions: [
-          TextButton.icon(
-            onPressed: () => context.go('/'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.shmaghWhite),
-            icon: const Icon(Icons.logout),
-            label: const Text('تسجيل الخروج'),
-          ),
           TextButton.icon(
             onPressed: () => context.push('/guest'),
             style: TextButton.styleFrom(foregroundColor: AppColors.shmaghWhite),
@@ -82,19 +83,8 @@ class GuestHomeScreen extends ConsumerWidget {
                 });
 
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+            padding: const EdgeInsets.all(16),
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton.icon(
-                  onPressed: () => context.push(
-                    '/guest/services/$governorateId/$subRegionId',
-                  ),
-                  icon: const Icon(Icons.handyman_outlined),
-                  label: Text('اطلب خدمة في $regionName'),
-                ),
-              ),
-              const SizedBox(height: 20),
               Text(
                 'الفعاليات القائمة والقريبة خلال الساعات الست القادمة',
                 style: Theme.of(
@@ -157,13 +147,54 @@ class GuestHomeScreen extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () =>
-            context.push('/guest/regions/$governorateId/$subRegionId'),
-        backgroundColor: AppColors.shmaghRed,
-        foregroundColor: AppColors.shmaghWhite,
-        icon: const Icon(Icons.explore_outlined),
-        label: const Text('استكشاف الدواوين'),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: () => context.push(
+                      '/guest/services/$governorateId/$subRegionId',
+                    ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    icon: const Icon(Icons.handyman_outlined, size: 20),
+                    label: Text(
+                      'اطلب خدمة في $regionName',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SizedBox(
+                  height: 52,
+                  child: FilledButton.icon(
+                    onPressed: () => context.push(
+                      '/guest/regions/$governorateId/$subRegionId',
+                    ),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    icon: const Icon(Icons.explore_outlined, size: 20),
+                    label: const Text(
+                      'استكشاف الدواوين',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
