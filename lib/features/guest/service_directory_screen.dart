@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/diwan_card.dart';
@@ -124,7 +125,13 @@ class _ServiceDirectoryScreenState
                   child: TextButton.icon(
                     onPressed: () => setState(() => _selectedServiceId = null),
                     icon: const Icon(Icons.arrow_forward),
-                    label: const Text('تغيير الخدمة'),
+                    label: const Text(
+                      'تغيير الخدمة',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
                 if (visibleWorkers.isEmpty)
@@ -147,6 +154,23 @@ class _WorkerCard extends StatelessWidget {
   const _WorkerCard({required this.worker});
 
   final ServiceWorker worker;
+
+  Future<void> _callWorker(BuildContext context) async {
+    final phoneUri = Uri(scheme: 'tel', path: worker.phone.trim());
+    try {
+      if (!await launchUrl(phoneUri) && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر فتح تطبيق الاتصال')),
+        );
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر فتح تطبيق الاتصال')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -171,6 +195,13 @@ class _WorkerCard extends StatelessWidget {
               Text('العمر: ${worker.age} سنة'),
             ],
           ),
+        ),
+        trailing: IconButton.filledTonal(
+          tooltip: 'اتصال بمقدم الخدمة',
+          onPressed: worker.phone.trim().isEmpty
+              ? null
+              : () => _callWorker(context),
+          icon: const Icon(Icons.call_outlined),
         ),
         isThreeLine: true,
       ),
