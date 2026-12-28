@@ -283,7 +283,7 @@ bool _isVisibleToGuest(
   DateTime now,
   DateTime sixHoursFromNow,
 ) {
-  if (event.endAt.isBefore(now)) return false;
-  if (_isOngoing(event, now)) return true;
-  return event.startAt.isAfter(now) && !event.startAt.isAfter(sixHoursFromNow);
+  return event.isActive &&
+      event.endAt.isAfter(now) &&
+      !event.startAt.isAfter(sixHoursFromNow);
 }

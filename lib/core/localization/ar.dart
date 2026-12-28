@@ -1,6 +1,6 @@
 const Map<String, String> arabicStrings = {
-  'appTitle': 'ديوان الأردن',
-  'welcome': 'أهلاً بكم في ديوان الأردن',
+  'appTitle': 'ديوان النشامى',
+  'welcome': 'أهلاً بكم في ديوان النشامى',
   'auth': 'تسجيل الدخول',
   'guest': 'الدخول كزائر',
   'halls': 'الدواوين',

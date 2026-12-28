@@ -18,7 +18,7 @@ class DiwanJordanApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-    title: 'ديوان الأردن',
+    title: 'ديوان النشامى',
     debugShowCheckedModeBanner: false,
     theme: AppTheme.lightTheme,
     locale: const Locale('ar'),

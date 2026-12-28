@@ -12,7 +12,13 @@ class EventStoreNotifier extends StateNotifier<List<DiwanEvent>> {
 
   Future<void> load() async {
     try {
-      state = await _repository.getEvents();
+      final loadedEvents = await _repository.getEvents();
+      final eventsById = {for (final event in loadedEvents) event.id: event};
+      // Keep events added while the initial Firestore read was in flight.
+      for (final event in state) {
+        eventsById[event.id] = event;
+      }
+      state = eventsById.values.toList(growable: false);
     } catch (_) {
       loadFailed = true;
     }

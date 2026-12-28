@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import '../../data/models/app_user.dart';
 import '../../data/models/governorate.dart';
@@ -70,7 +71,14 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
       if (!mounted) return;
       _showMessage('تمت إضافة مقدم الخدمة بنجاح');
       context.go('/admin/main/workers');
-    } catch (_) {
+    } on FirebaseException catch (error) {
+      if (mounted) {
+        final message = error.code == 'permission-denied'
+            ? 'ليس لديك صلاحية الحفظ. تأكد من أن حسابك مسؤول رئيسي وأن قواعد Firestore منشورة.'
+            : 'تعذّر الحفظ (${error.code}). ${error.message ?? ''}';
+        _showMessage(message);
+      }
+    } catch (error) {
       if (mounted) {
         _showMessage('تعذّرت إضافة مقدم الخدمة. يرجى المحاولة مرة أخرى.');
       }
@@ -103,7 +111,14 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
         : ref.watch(subRegionsProvider(_governorateId!));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('إضافة مقدم خدمة')),
+      appBar: AppBar(
+        title: const Text('إضافة مقدم خدمة'),
+        leading: IconButton(
+          tooltip: 'الرجوع إلى مقدمي الخدمات',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/admin/main/workers'),
+        ),
+      ),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -196,16 +211,23 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
     );
   }
 
-  Widget _governorateDropdown(List<Governorate> governorates) =>
-      DropdownButtonFormField<String>(
-        key: ValueKey(_governorateId),
-        initialValue: _governorateId,
+  Widget _governorateDropdown(List<Governorate> governorates) {
+    final uniqueGovernorates = {
+      for (final governorate in governorates) governorate.id: governorate,
+    }.values.toList();
+    final governorateIds = uniqueGovernorates.map((item) => item.id).toSet();
+    final selectedGovernorateId = governorateIds.contains(_governorateId)
+        ? _governorateId
+        : null;
+    return DropdownButtonFormField<String>(
+        key: ValueKey(selectedGovernorateId),
+        initialValue: selectedGovernorateId,
         decoration: const InputDecoration(
           labelText: 'المحافظة',
           border: OutlineInputBorder(),
         ),
         items: [
-          for (final governorate in governorates)
+          for (final governorate in uniqueGovernorates)
             DropdownMenuItem(
               value: governorate.id,
               child: Text(governorate.nameAr),
@@ -217,20 +239,29 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
           _subRegionId = null;
         }),
       );
+  }
 
-  Widget _subRegionDropdown(List<SubRegion> regions) =>
-      DropdownButtonFormField<String>(
-        key: ValueKey(_subRegionId),
-        initialValue: _subRegionId,
+  Widget _subRegionDropdown(List<SubRegion> regions) {
+    final uniqueRegions = {
+      for (final region in regions) region.id: region,
+    }.values.toList();
+    final regionIds = uniqueRegions.map((item) => item.id).toSet();
+    final selectedSubRegionId = regionIds.contains(_subRegionId)
+        ? _subRegionId
+        : null;
+    return DropdownButtonFormField<String>(
+        key: ValueKey(selectedSubRegionId),
+        initialValue: selectedSubRegionId,
         decoration: const InputDecoration(
           labelText: 'المنطقة',
           border: OutlineInputBorder(),
         ),
         items: [
-          for (final region in regions)
+          for (final region in uniqueRegions)
             DropdownMenuItem(value: region.id, child: Text(region.nameAr)),
         ],
         validator: (value) => value == null ? 'اختر المنطقة' : null,
         onChanged: (value) => setState(() => _subRegionId = value),
       );
+  }
 }

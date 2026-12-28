@@ -11,11 +11,11 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: DiwanJordanApp()));
     await tester.pumpAndSettle();
 
-    expect(find.text('ديوان الأردن'), findsOneWidget);
+    expect(find.text('ديوان النشامى'), findsOneWidget);
     expect(find.text('دخول كضيف'), findsOneWidget);
     expect(find.text('دخول المسؤولين'), findsOneWidget);
     expect(
-      Directionality.of(tester.element(find.text('ديوان الأردن'))),
+      Directionality.of(tester.element(find.text('ديوان النشامى'))),
       TextDirection.rtl,
     );
   });

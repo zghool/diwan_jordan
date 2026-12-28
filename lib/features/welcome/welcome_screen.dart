@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,17 +9,46 @@ import '../../data/providers.dart';
 import '../guest/guest_home_screen.dart';
 import '../guest/guest_state_widgets.dart';
 
-class WelcomeScreen extends ConsumerWidget {
+class WelcomeScreen extends ConsumerStatefulWidget {
   const WelcomeScreen({this.showWelcome = false, super.key});
 
   final bool showWelcome;
 
+  @override
+  ConsumerState<WelcomeScreen> createState() => _WelcomeScreenState();
+}
+
+class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   static const _quotation =
       'يا أبناء وبنات شعبي الوفي، يا أهل العزم والكرم، يا أحفاد بناة الوطن وحماته... إن قصة نجاح الأردن وصموده على مدى مئة عام، هي قصة شعب عظيم، لم ينكسر أمام التحديات، ولم يبخل يوماً بعطائه وتضحياته، وظلّ وفياً لقيمه ومبادئه، فاتحاً قلبه وبيته لكل مستجير ومظلوم.';
 
+  static const _welcomeImages = [
+    'assets/images/welcome_portrait.jpg',
+    'assets/images/jord.jpg',
+  ];
+
+  Timer? _imageTimer;
+  int _imageIndex = 0;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (showWelcome) return _buildWelcome(context);
+  void initState() {
+    super.initState();
+    _imageTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) {
+        setState(() => _imageIndex = (_imageIndex + 1) % _welcomeImages.length);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _imageTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.showWelcome) return _buildWelcome(context);
 
     ref.listen(guestRegionSelectionProvider, (previous, next) {
       next.whenData((selection) {
@@ -79,21 +110,53 @@ class WelcomeScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: Column(
                     children: [
-                      const SizedBox(height: 24),
-                      const _JordanFlagPlaceholder(),
-                      const SizedBox(height: 22),
-                      const Text(
+                      const SizedBox(height: 20),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 440),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: AspectRatio(
+                            aspectRatio: 0.78,
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 900),
+                              switchInCurve: Curves.easeOutCubic,
+                              switchOutCurve: Curves.easeInCubic,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: ScaleTransition(
+                                      scale: Tween<double>(
+                                        begin: 0.97,
+                                        end: 1,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  ),
+                              child: Image.asset(
+                                _welcomeImages[_imageIndex],
+                                key: ValueKey(_imageIndex),
+                                width: double.infinity,
+                                height: double.infinity,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      /*const Text(
                         _quotation,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.shmaghBlack,
-                          fontSize: 20,
-                          height: 1.8,
+                          fontSize: 17,
+                          height: 1.7,
                         ),
-                      ),
+                      ),*/
+                      const SizedBox(height: 20),
                       const Spacer(),
                       const Text(
-                        'ديوان الأردن',
+                        'ديوان النشامى',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.shmaghRed,
@@ -138,32 +201,4 @@ class WelcomeScreen extends ConsumerWidget {
       ],
     ),
   );
-}
-
-class _JordanFlagPlaceholder extends StatelessWidget {
-  const _JordanFlagPlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    // Replace with Image.asset('assets/images/jordan_flag.png') when asset is added.
-    return Container(
-      width: 48,
-      height: 32,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
-        border: Border.all(
-          color: AppColors.shmaghBlack.withValues(alpha: 0.12),
-        ),
-      ),
-      child: const Column(
-        children: [
-          Expanded(child: ColoredBox(color: AppColors.shmaghRed)),
-          Expanded(child: ColoredBox(color: AppColors.shmaghBlack)),
-          Expanded(child: ColoredBox(color: AppColors.shmaghWhite)),
-          Expanded(child: ColoredBox(color: AppColors.oliveGreen)),
-        ],
-      ),
-    );
-  }
 }
