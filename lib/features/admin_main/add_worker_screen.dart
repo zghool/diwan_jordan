@@ -213,11 +213,16 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
 
   Widget _governorateDropdown(List<Governorate> governorates) {
     final uniqueGovernorates = {
-      for (final governorate in governorates) governorate.id: governorate,
+      for (final governorate in governorates)
+        governorate.id.trim().toLowerCase(): governorate,
     }.values.toList();
-    final governorateIds = uniqueGovernorates.map((item) => item.id).toSet();
-    final selectedGovernorateId = governorateIds.contains(_governorateId)
-        ? _governorateId
+    final normalizedGovernorateId = _governorateId?.trim().toLowerCase();
+    final governorateIds = uniqueGovernorates
+        .map((item) => item.id.trim().toLowerCase())
+        .toSet();
+    final selectedGovernorateId =
+        governorateIds.contains(normalizedGovernorateId)
+        ? normalizedGovernorateId
         : null;
     return DropdownButtonFormField<String>(
         key: ValueKey(selectedGovernorateId),
@@ -229,7 +234,7 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
         items: [
           for (final governorate in uniqueGovernorates)
             DropdownMenuItem(
-              value: governorate.id,
+              value: governorate.id.trim().toLowerCase(),
               child: Text(governorate.nameAr),
             ),
         ],
@@ -243,14 +248,19 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
 
   Widget _subRegionDropdown(List<SubRegion> regions) {
     final uniqueRegions = {
-      for (final region in regions) region.id: region,
+      for (final region in regions) region.id.trim().toLowerCase(): region,
     }.values.toList();
-    final regionIds = uniqueRegions.map((item) => item.id).toSet();
-    final selectedSubRegionId = regionIds.contains(_subRegionId)
-        ? _subRegionId
+    final normalizedSubRegionId = _subRegionId?.trim().toLowerCase();
+    final regionIds = uniqueRegions
+        .map((item) => item.id.trim().toLowerCase())
+        .toSet();
+    final selectedSubRegionId = regionIds.contains(normalizedSubRegionId)
+        ? normalizedSubRegionId
         : null;
+    final regionFieldKey =
+        '${_governorateId ?? ''}:${regionIds.join('|')}';
     return DropdownButtonFormField<String>(
-        key: ValueKey(selectedSubRegionId),
+        key: ValueKey(regionFieldKey),
         initialValue: selectedSubRegionId,
         decoration: const InputDecoration(
           labelText: 'المنطقة',
@@ -258,7 +268,10 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
         ),
         items: [
           for (final region in uniqueRegions)
-            DropdownMenuItem(value: region.id, child: Text(region.nameAr)),
+            DropdownMenuItem(
+              value: region.id.trim().toLowerCase(),
+              child: Text(region.nameAr),
+            ),
         ],
         validator: (value) => value == null ? 'اختر المنطقة' : null,
         onChanged: (value) => setState(() => _subRegionId = value),
