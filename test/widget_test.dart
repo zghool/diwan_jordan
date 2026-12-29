@@ -9,7 +9,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const ProviderScope(child: DiwanJordanApp()));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('ديوان النشامى'), findsOneWidget);
     expect(find.text('دخول كضيف'), findsOneWidget);

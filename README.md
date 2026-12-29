@@ -1,5 +1,12 @@
 # diwan_jordan
 
+## Event notifications
+
+Guest region selections use Firebase anonymous authentication so the FCM token
+and selected subregion can be stored in `users/{uid}`. Enable the Anonymous
+provider in Firebase Authentication before releasing this flow. Deploy the
+Firestore rules and Cloud Function with `firebase deploy --only firestore:rules,functions`.
+
 A new Flutter project.
 
 ## Getting Started

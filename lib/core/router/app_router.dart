@@ -9,6 +9,7 @@ import '../../features/admin_sub/admin_sub_screen.dart';
 import '../../features/admin_sub/create_event_screen.dart';
 import '../../features/auth/auth_screen.dart';
 import '../../features/events/events_screen.dart';
+import '../../features/events/event_details_screen.dart';
 import '../../features/guest/hall_details_screen.dart';
 import '../../features/guest/guest_home_screen.dart';
 import '../../features/guest/halls_list_screen.dart';
@@ -65,6 +66,12 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(path: '/halls', builder: (context, state) => const HallsScreen()),
     GoRoute(path: '/events', builder: (context, state) => const EventsScreen()),
+    GoRoute(
+      path: '/events/:eventId',
+      builder: (context, state) => EventDetailsScreen(
+        eventId: state.pathParameters['eventId']!,
+      ),
+    ),
     GoRoute(
       path: '/admin/main/add-hall',
       builder: (context, state) => const AddHallScreen(),

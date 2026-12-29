@@ -27,6 +27,8 @@ import 'repositories/user_repository.dart';
 import 'repositories/service_worker_repository.dart';
 import 'repositories/firebase/firebase_initial_data_repository.dart';
 import 'repositories/initial_data_repository.dart';
+import 'services/notification_service.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class CreatedHallsNotifier extends StateNotifier<List<Hall>> {
   CreatedHallsNotifier(this._repository) : super(const []);
@@ -49,6 +51,13 @@ final firebaseFirestoreProvider = Provider<FirebaseFirestore>(
 );
 final firebaseAuthProvider = Provider<FirebaseAuth>(
   (ref) => FirebaseAuth.instance,
+);
+final notificationServiceProvider = Provider<NotificationService>(
+  (ref) => activeNotificationService ?? NotificationService(
+    FirebaseMessaging.instance,
+    ref.watch(firebaseFirestoreProvider),
+    ref.watch(firebaseAuthProvider),
+  ),
 );
 final governorateRepositoryProvider = Provider<GovernorateRepository>(
   (ref) => FirebaseGovernorateRepository(ref.watch(firebaseFirestoreProvider)),

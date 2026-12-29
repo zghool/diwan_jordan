@@ -96,6 +96,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
           ? null
           : _notesController.text.trim(),
       createdBy: createdBy,
+      title: _type.labelAr,
     );
     setState(() => _isSaving = true);
     try {

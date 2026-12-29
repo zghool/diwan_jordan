@@ -22,4 +22,23 @@ class FirebaseUserRepository implements UserRepository {
   @override
   Future<void> createUser(AppUser user) =>
       _firestore.collection('users').doc(user.id).set(user.toMap());
+
+  @override
+  Future<void> updateRegion({
+    required String userId,
+    required String governorateId,
+    required String subRegionId,
+  }) => _firestore.collection('users').doc(userId).set({
+    'governorateId': governorateId.trim().toLowerCase(),
+    'subRegionId': subRegionId.trim().toLowerCase(),
+    'regionId': subRegionId.trim().toLowerCase(),
+  }, SetOptions(merge: true));
+
+  @override
+  Future<void> updateFcmToken(String userId, String token) =>
+      _firestore.collection('users').doc(userId).set({
+        'fcmToken': token,
+        'fcmTokens': FieldValue.arrayUnion([token]),
+        'fcmTokenUpdatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
 }

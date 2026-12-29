@@ -20,6 +20,7 @@ class DiwanEvent {
     required this.isActive,
     this.notes,
     required this.createdBy,
+    this.title,
   });
 
   final String id;
@@ -30,6 +31,7 @@ class DiwanEvent {
   final bool isActive;
   final String? notes;
   final String createdBy;
+  final String? title;
 
   factory DiwanEvent.fromMap(Map<String, dynamic> map) => DiwanEvent(
     id: map['id'] as String,
@@ -40,6 +42,7 @@ class DiwanEvent {
     isActive: map['isActive'] as bool,
     notes: map['notes'] as String?,
     createdBy: map['createdBy'] as String,
+    title: map['title'] as String?,
   );
 
   Map<String, dynamic> toMap() => {
@@ -51,6 +54,7 @@ class DiwanEvent {
     'isActive': isActive,
     'notes': notes,
     'createdBy': createdBy,
+    'title': title,
   };
 
   DiwanEvent copyWith({
@@ -62,6 +66,7 @@ class DiwanEvent {
     bool? isActive,
     String? notes,
     String? createdBy,
+    String? title,
   }) => DiwanEvent(
     id: id ?? this.id,
     hallId: hallId ?? this.hallId,
@@ -71,5 +76,6 @@ class DiwanEvent {
     isActive: isActive ?? this.isActive,
     notes: notes ?? this.notes,
     createdBy: createdBy ?? this.createdBy,
+    title: title ?? this.title,
   );
 }

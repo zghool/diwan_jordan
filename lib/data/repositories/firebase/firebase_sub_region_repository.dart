@@ -14,11 +14,26 @@ class FirebaseSubRegionRepository implements SubRegionRepository {
         .collection('subRegions')
         .where('governorateId', isEqualTo: governorateId)
         .get();
-    return snapshot.docs
+    final regions = snapshot.docs
         .map(
           (document) =>
               SubRegion.fromMap({...document.data(), 'id': document.id}),
         )
         .toList(growable: false);
+    final unique = <String, SubRegion>{};
+    for (final region in regions) {
+      final normalizedId = region.id.trim().toLowerCase();
+      if (normalizedId.isNotEmpty) {
+        unique.putIfAbsent(
+          normalizedId,
+          () => SubRegion(
+            id: normalizedId,
+            governorateId: governorateId.trim().toLowerCase(),
+            nameAr: region.nameAr.trim(),
+          ),
+        );
+      }
+    }
+    return unique.values.toList(growable: false);
   }
 }

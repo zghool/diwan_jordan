@@ -18,12 +18,19 @@ class FirebaseEventRepository implements EventRepository {
   }
 
   @override
-  Future<void> createEvent(DiwanEvent event) =>
-      _firestore.collection('events').doc(event.id).set({
+  Future<void> createEvent(DiwanEvent event) async {
+    final hallSnapshot = await _firestore.collection('halls').doc(event.hallId).get();
+    final hall = hallSnapshot.data();
+    await _firestore.collection('events').doc(event.id).set({
         ...event.toMap(),
+        if (hall?['governorateId'] is String)
+          'governorateId': (hall!['governorateId'] as String).trim().toLowerCase(),
+        if (hall?['subRegionId'] is String)
+          'subRegionId': (hall!['subRegionId'] as String).trim().toLowerCase(),
         'startAt': Timestamp.fromDate(event.startAt),
         'endAt': Timestamp.fromDate(event.endAt),
       });
+  }
 
   @override
   Future<void> finishEvent(String eventId, DateTime endedAt) => _firestore

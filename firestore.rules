@@ -48,7 +48,21 @@ service cloud.firestore {
     match /users/{userId} {
       allow read: if signedIn() &&
         (request.auth.uid == userId || isMainAdmin());
-      allow create, update, delete: if isMainAdmin();
+      allow create: if isMainAdmin() || (signedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.keys().hasOnly([
+          'role', 'username', 'isAnonymous', 'governorateId', 'subRegionId',
+          'regionId', 'fcmToken', 'fcmTokens', 'fcmTokenUpdatedAt',
+          'fcmInstallationId', 'fcmInstallationIds', 'fcmRegistrationUpdatedAt'
+        ]) && request.resource.data.role == 'guest');
+      allow delete: if isMainAdmin();
+      allow update: if isMainAdmin() || (signedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'governorateId', 'subRegionId', 'regionId', 'fcmToken',
+          'fcmTokens', 'fcmTokenUpdatedAt', 'fcmInstallationId',
+          'fcmInstallationIds', 'fcmRegistrationUpdatedAt', 'isAnonymous'
+        ]));
     }
 
     match /workers/{workerId} {

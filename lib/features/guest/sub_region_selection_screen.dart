@@ -50,6 +50,14 @@ class SubRegionSelectionScreen extends ConsumerWidget {
                             governorateId;
                         ref.read(selectedSubRegionProvider.notifier).state =
                             region.id;
+                        try {
+                          await ref.read(notificationServiceProvider).updateRegion(
+                            governorateId: governorateId,
+                            subRegionId: region.id,
+                          );
+                        } catch (_) {
+                          // Keep the local selection usable without network or push access.
+                        }
                         ref.invalidate(guestRegionSelectionProvider);
                         if (!context.mounted) return;
                         context.go('/guest/home/$governorateId/${region.id}');

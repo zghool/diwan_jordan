@@ -48,6 +48,16 @@ class _AuthScreenState extends ConsumerState<LoginScreen> {
       }
       if (!mounted) return;
       ref.read(currentUserProvider.notifier).state = user;
+      try {
+        await ref.read(notificationServiceProvider).registerUser(
+          user.id,
+          governorateId: user.governorateId,
+          subRegionId: user.subRegionId,
+        );
+      } catch (_) {
+        // Authentication should still complete if notifications are unavailable.
+      }
+      if (!mounted) return;
       context.go(
         user.role == UserRole.mainAdmin ? '/admin/main' : '/admin/sub',
       );

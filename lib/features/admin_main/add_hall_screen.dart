@@ -153,17 +153,22 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
     ),
   );
 
-  Widget _governorateField(List<Governorate> governorates) =>
-      DropdownButtonFormField<String>(
-        initialValue: _governorateId,
+  Widget _governorateField(List<Governorate> governorates) {
+    final unique = {for (final item in governorates) item.id.trim().toLowerCase(): item}.values.toList();
+    final selected = unique.any((item) => item.id.trim().toLowerCase() == _governorateId?.trim().toLowerCase())
+        ? _governorateId?.trim().toLowerCase()
+        : null;
+    return DropdownButtonFormField<String>(
+        key: ValueKey(selected),
+        initialValue: selected,
         decoration: const InputDecoration(
           labelText: 'المحافظة',
           border: OutlineInputBorder(),
         ),
-        items: governorates
+        items: unique
             .map(
               (governorate) => DropdownMenuItem<String>(
-                value: governorate.id,
+                value: governorate.id.trim().toLowerCase(),
                 child: Text(governorate.nameAr),
               ),
             )
@@ -174,6 +179,7 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
           _subRegionId = null;
         }),
       );
+  }
 
   Widget _subRegionField() {
     if (_governorateId == null) {
@@ -200,18 +206,24 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
             padding: EdgeInsets.symmetric(vertical: 18),
             child: Text('تعذّر تحميل المناطق.'),
           ),
-          data: (regions) => Padding(
+          data: (regions) {
+            final unique = {for (final item in regions) item.id.trim().toLowerCase(): item}.values.toList();
+            final selected = unique.any((item) => item.id.trim().toLowerCase() == _subRegionId?.trim().toLowerCase())
+                ? _subRegionId?.trim().toLowerCase()
+                : null;
+            return Padding(
             padding: const EdgeInsets.only(top: 14, bottom: 14),
             child: DropdownButtonFormField<String>(
-              initialValue: _subRegionId,
+              key: ValueKey(selected),
+              initialValue: selected,
               decoration: const InputDecoration(
                 labelText: 'المنطقة',
                 border: OutlineInputBorder(),
               ),
-              items: regions
+              items: unique
                   .map(
                     (region) => DropdownMenuItem<String>(
-                      value: region.id,
+                      value: region.id.trim().toLowerCase(),
                       child: Text(region.nameAr),
                     ),
                   )
@@ -219,7 +231,8 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
               validator: (value) => value == null ? 'اختر المنطقة' : null,
               onChanged: (value) => setState(() => _subRegionId = value),
             ),
-          ),
+          );
+          },
         );
   }
 

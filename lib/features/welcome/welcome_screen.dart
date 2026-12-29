@@ -23,8 +23,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       'يا أبناء وبنات شعبي الوفي، يا أهل العزم والكرم، يا أحفاد بناة الوطن وحماته... إن قصة نجاح الأردن وصموده على مدى مئة عام، هي قصة شعب عظيم، لم ينكسر أمام التحديات، ولم يبخل يوماً بعطائه وتضحياته، وظلّ وفياً لقيمه ومبادئه، فاتحاً قلبه وبيته لكل مستجير ومظلوم.';
 
   static const _welcomeImages = [
-    'assets/images/welcome_portrait.jpg',
-    'assets/images/jord.jpg',
+    'assets/images/welcome_portrait.jpg'
   ];
 
   Timer? _imageTimer;
