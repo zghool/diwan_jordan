@@ -59,6 +59,19 @@ class FirebaseAuthRepository implements AuthRepository {
   Future<void> signOut() => _auth.signOut();
 
   @override
+  Future<AppUser?> restoreSession() async {
+    final firebaseUser = await _auth.authStateChanges().first;
+    if (firebaseUser == null) return null;
+
+    final profile = await _firestore.collection('users').doc(firebaseUser.uid).get();
+    if (!profile.exists) {
+      await _auth.signOut();
+      return null;
+    }
+    return AppUser.fromMap({...profile.data()!, 'id': profile.id});
+  }
+
+  @override
   Future<AppUser> createSubAdmin({
     required String username,
     required String password,

@@ -95,7 +95,15 @@ class NotificationService {
 
   Future<String> _ensureUserId() async {
     if (_userId != null) return _userId!;
-    final user = _auth.currentUser ?? (await _auth.signInAnonymously()).user;
+    final currentUser = _auth.currentUser;
+    if (currentUser != null) {
+      // Never initialize an existing account as a guest. This path can be
+      // reached from guest region selection while an admin is signed in.
+      _userId = currentUser.uid;
+      return currentUser.uid;
+    }
+
+    final user = (await _auth.signInAnonymously()).user;
     if (user == null) throw StateError('Unable to create notification user');
     _userId = user.uid;
     await _firestore.collection('users').doc(user.uid).set({
