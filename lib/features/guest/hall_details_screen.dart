@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/placeholder_map_widget.dart';
+import '../../core/widgets/hall_map_widget.dart';
 import '../../core/widgets/diwan_card.dart';
 import '../../data/event_store_provider.dart';
 import '../../data/models/event.dart';
@@ -43,6 +45,28 @@ class _HallDetailsContent extends ConsumerWidget {
 
   final Hall hall;
 
+  Future<void> _openGoogleMaps(BuildContext context) async {
+    final destination = '${hall.lat},${hall.lng}';
+    final uri = Uri.https('www.google.com', '/maps/dir/', {
+      'api': '1',
+      'destination': destination,
+      'travelmode': 'driving',
+    });
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('تعذّر فتح خرائط Google.')),
+        );
+      }
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تعذّر فتح خرائط Google.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => Scaffold(
     appBar: AppBar(title: Text(hall.nameAr)),
@@ -51,7 +75,31 @@ class _HallDetailsContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PlaceholderMapWidget(lat: hall.lat, lng: hall.lng),
+          SizedBox(
+            height: 280,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: HallMapWidget(
+                    position: LatLng(hall.lat, hall.lng),
+                  ),
+                ),
+                PositionedDirectional(
+                  top: 8,
+                  start: 8,
+                  end: 8,
+                  child: Align(
+                    alignment: AlignmentDirectional.topCenter,
+                    child: FilledButton.icon(
+                      onPressed: () => _openGoogleMaps(context),
+                      icon: const Icon(Icons.directions),
+                      label: const Text('ذهاب الى الموقع'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 16),
           _InfoSection(hall: hall),
           const SizedBox(height: 12),

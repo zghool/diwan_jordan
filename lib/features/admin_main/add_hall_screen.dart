@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/widgets/placeholder_map_widget.dart';
+import '../../core/widgets/hall_map_widget.dart';
 import '../../data/models/app_user.dart';
 import '../../data/models/governorate.dart';
 import '../../data/models/hall.dart';
@@ -338,21 +339,24 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const SizedBox(height: 10),
-                    PlaceholderMapWidget(lat: _lat ?? 0, lng: _lng ?? 0),
+                    SizedBox(
+                      height: 280,
+                      child: HallMapWidget(
+                        position: _lat == null || _lng == null
+                            ? null
+                            : LatLng(_lat!, _lng!),
+                        interactive: true,
+                        onPositionChanged: (position) => setState(() {
+                          _lat = position.latitude;
+                          _lng = position.longitude;
+                        }),
+                      ),
+                    ),
                     if (_lat == null)
                       const Padding(
                         padding: EdgeInsets.only(top: 6),
                         child: Text('لم يتم تحديد موقع بعد'),
                       ),
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      onPressed: () => setState(() {
-                        _lat = 32.3326;
-                        _lng = 35.7517;
-                      }),
-                      icon: const Icon(Icons.my_location),
-                      label: const Text('استخدم موقعاً تجريبياً'),
-                    ),
                     const SizedBox(height: 18),
                     FilledButton(
                       onPressed: _isSaving ? null : _submit,
