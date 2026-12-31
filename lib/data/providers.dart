@@ -39,6 +39,19 @@ class CreatedHallsNotifier extends StateNotifier<List<Hall>> {
     await _repository.createHall(hall);
     state = [...state, hall];
   }
+
+  Future<void> updateHall(Hall hall) async {
+    await _repository.updateHall(hall);
+    state = [
+      for (final existing in state)
+        if (existing.id == hall.id) hall else existing,
+    ];
+  }
+
+  Future<void> deleteHall(String hallId) async {
+    await _repository.deleteHall(hallId);
+    state = state.where((hall) => hall.id != hallId).toList(growable: false);
+  }
 }
 
 final createdHallsProvider =

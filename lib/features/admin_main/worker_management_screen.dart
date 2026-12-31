@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/diwan_card.dart';
 import '../../data/models/app_user.dart';
+import '../../data/models/service_worker.dart';
 import '../../data/providers.dart';
 import '../guest/service_catalog.dart';
 
@@ -65,6 +66,30 @@ class WorkerManagementScreen extends ConsumerWidget {
                         '${service?.nameAr ?? 'خدمة أخرى'} · ${worker.phone}\nالعمر: ${worker.age} سنة',
                       ),
                       isThreeLine: true,
+                      onTap: () => context.push(
+                        '/admin/main/workers/${worker.id}/edit',
+                      ),
+                      trailing: PopupMenuButton<String>(
+                        onSelected: (action) {
+                          if (action == 'edit') {
+                            context.push(
+                              '/admin/main/workers/${worker.id}/edit',
+                            );
+                          } else if (action == 'delete') {
+                            _confirmDeleteWorker(context, ref, worker);
+                          }
+                        },
+                        itemBuilder: (context) => const [
+                          PopupMenuItem(
+                            value: 'edit',
+                            child: Text('تعديل البيانات'),
+                          ),
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Text('حذف مقدم الخدمة'),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },
@@ -77,6 +102,45 @@ class WorkerManagementScreen extends ConsumerWidget {
         icon: const Icon(Icons.person_add_alt_1_outlined),
         label: const Text('إضافة مقدم خدمة'),
       ),
+    );
+  }
+}
+
+Future<void> _confirmDeleteWorker(
+  BuildContext context,
+  WidgetRef ref,
+  ServiceWorker worker,
+) async {
+  final shouldDelete = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('حذف مقدم الخدمة؟'),
+      content: Text('سيتم حذف بيانات ${worker.name} نهائيًا.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('حذف'),
+        ),
+      ],
+    ),
+  );
+  if (shouldDelete != true || !context.mounted) return;
+
+  try {
+    await ref.read(serviceWorkerRepositoryProvider).deleteWorker(worker.id);
+    ref.invalidate(workersProvider);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم حذف مقدم الخدمة بنجاح')),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تعذّر حذف مقدم الخدمة. حاول مرة أخرى.')),
     );
   }
 }

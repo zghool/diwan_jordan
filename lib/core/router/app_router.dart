@@ -77,8 +77,20 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => const AddHallScreen(),
     ),
     GoRoute(
+      path: '/admin/main/halls/:hallId/edit',
+      builder: (context, state) => EditHallRouteScreen(
+        hallId: state.pathParameters['hallId']!,
+      ),
+    ),
+    GoRoute(
       path: '/admin/main/workers/add',
       builder: (context, state) => const AddWorkerScreen(),
+    ),
+    GoRoute(
+      path: '/admin/main/workers/:workerId/edit',
+      builder: (context, state) => EditWorkerRouteScreen(
+        workerId: state.pathParameters['workerId']!,
+      ),
     ),
     GoRoute(
       path: '/admin/main/workers',

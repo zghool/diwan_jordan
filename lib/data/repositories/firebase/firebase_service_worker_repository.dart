@@ -26,4 +26,14 @@ class FirebaseServiceWorkerRepository implements ServiceWorkerRepository {
       .collection('workers')
       .doc(worker.id)
       .set(worker.toMap());
+
+  @override
+  Future<void> updateWorker(ServiceWorker worker) => _firestore
+      .collection('workers')
+      .doc(worker.id)
+      .set(worker.toMap());
+
+  @override
+  Future<void> deleteWorker(String workerId) =>
+      _firestore.collection('workers').doc(workerId).delete();
 }

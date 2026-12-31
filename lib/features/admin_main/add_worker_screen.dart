@@ -11,7 +11,9 @@ import '../../data/providers.dart';
 import '../guest/service_catalog.dart';
 
 class AddWorkerScreen extends ConsumerStatefulWidget {
-  const AddWorkerScreen({super.key});
+  const AddWorkerScreen({this.worker, super.key});
+
+  final ServiceWorker? worker;
 
   @override
   ConsumerState<AddWorkerScreen> createState() => _AddWorkerScreenState();
@@ -26,6 +28,19 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
   String _serviceId = diwanServices.first.id;
   DateTime? _birthday;
   bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final worker = widget.worker;
+    if (worker == null) return;
+    _nameController.text = worker.name;
+    _phoneController.text = worker.phone;
+    _governorateId = worker.governorateId;
+    _subRegionId = worker.subRegionId;
+    _serviceId = worker.serviceId;
+    _birthday = worker.birthday;
+  }
 
   @override
   void dispose() {
@@ -57,7 +72,7 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
     }
     setState(() => _saving = true);
     final worker = ServiceWorker(
-      id: 'worker-${DateTime.now().microsecondsSinceEpoch}',
+      id: widget.worker?.id ?? 'worker-${DateTime.now().microsecondsSinceEpoch}',
       name: _nameController.text.trim(),
       phone: _phoneController.text.trim(),
       birthday: _birthday!,
@@ -66,10 +81,19 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
       subRegionId: _subRegionId!,
     );
     try {
-      await ref.read(serviceWorkerRepositoryProvider).addWorker(worker);
+      final repository = ref.read(serviceWorkerRepositoryProvider);
+      if (widget.worker == null) {
+        await repository.addWorker(worker);
+      } else {
+        await repository.updateWorker(worker);
+      }
       ref.invalidate(workersProvider);
       if (!mounted) return;
-      _showMessage('تمت إضافة مقدم الخدمة بنجاح');
+      _showMessage(
+        widget.worker == null
+            ? 'تمت إضافة مقدم الخدمة بنجاح'
+            : 'تم تحديث بيانات مقدم الخدمة',
+      );
       context.go('/admin/main/workers');
     } on FirebaseException catch (error) {
       if (mounted) {
@@ -80,7 +104,11 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
       }
     } catch (error) {
       if (mounted) {
-        _showMessage('تعذّرت إضافة مقدم الخدمة. يرجى المحاولة مرة أخرى.');
+        _showMessage(
+          widget.worker == null
+              ? 'تعذّرت إضافة مقدم الخدمة. يرجى المحاولة مرة أخرى.'
+              : 'تعذّر تحديث بيانات مقدم الخدمة. حاول مرة أخرى.',
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -95,7 +123,11 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
   Widget build(BuildContext context) {
     if (ref.watch(currentUserProvider)?.role != UserRole.mainAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('إضافة مقدم خدمة')),
+        appBar: AppBar(
+          title: Text(
+            widget.worker == null ? 'إضافة مقدم خدمة' : 'تعديل مقدم الخدمة',
+          ),
+        ),
         body: Center(
           child: FilledButton(
             onPressed: () => context.go('/login'),
@@ -112,7 +144,9 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('إضافة مقدم خدمة'),
+        title: Text(
+          widget.worker == null ? 'إضافة مقدم خدمة' : 'تعديل مقدم الخدمة',
+        ),
         leading: IconButton(
           tooltip: 'الرجوع إلى مقدمي الخدمات',
           icon: const Icon(Icons.arrow_back),
@@ -203,7 +237,13 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.save_outlined),
-              label: Text(_saving ? 'جار الحفظ...' : 'حفظ مقدم الخدمة'),
+              label: Text(
+                _saving
+                    ? 'جار الحفظ...'
+                    : widget.worker == null
+                    ? 'حفظ مقدم الخدمة'
+                    : 'حفظ التعديلات',
+              ),
             ),
           ],
         ),
@@ -277,4 +317,30 @@ class _AddWorkerScreenState extends ConsumerState<AddWorkerScreen> {
         onChanged: (value) => setState(() => _subRegionId = value),
       );
   }
+}
+
+class EditWorkerRouteScreen extends ConsumerWidget {
+  const EditWorkerRouteScreen({required this.workerId, super.key});
+
+  final String workerId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(workersProvider)
+      .when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+        error: (error, stackTrace) => const Scaffold(
+          body: Center(child: Text('تعذّر تحميل بيانات مقدم الخدمة.')),
+        ),
+        data: (workers) {
+          for (final worker in workers) {
+            if (worker.id == workerId) return AddWorkerScreen(worker: worker);
+          }
+          return const Scaffold(
+            body: Center(child: Text('لم يتم العثور على مقدم الخدمة.')),
+          );
+        },
+      );
 }

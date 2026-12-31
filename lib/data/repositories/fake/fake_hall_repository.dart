@@ -27,4 +27,15 @@ class FakeHallRepository implements HallRepository {
       _halls.add(hall);
     }
   }
+
+  @override
+  Future<void> updateHall(Hall hall) async {
+    final index = _halls.indexWhere((existing) => existing.id == hall.id);
+    if (index >= 0) _halls[index] = hall;
+  }
+
+  @override
+  Future<void> deleteHall(String hallId) async {
+    _halls.removeWhere((hall) => hall.id == hallId);
+  }
 }

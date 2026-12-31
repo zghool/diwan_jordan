@@ -6,6 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/diwan_card.dart';
 import '../../data/admin_halls_provider.dart';
 import '../../data/models/app_user.dart';
+import '../../data/models/hall.dart';
 import '../../data/providers.dart';
 
 class MainAdminHomeScreen extends ConsumerWidget {
@@ -103,7 +104,30 @@ class MainAdminHomeScreen extends ConsumerWidget {
                             '${hall.address}\nالسعة: ${hall.capacity} شخص',
                           ),
                           isThreeLine: true,
-                          trailing: const Icon(Icons.chevron_left),
+                          onTap: () => context.push(
+                            '/admin/main/halls/${hall.id}/edit',
+                          ),
+                          trailing: PopupMenuButton<String>(
+                            onSelected: (action) {
+                              if (action == 'edit') {
+                                context.push(
+                                  '/admin/main/halls/${hall.id}/edit',
+                                );
+                              } else if (action == 'delete') {
+                                _confirmDeleteHall(context, ref, hall);
+                              }
+                            },
+                            itemBuilder: (context) => const [
+                              PopupMenuItem(
+                                value: 'edit',
+                                child: Text('تعديل الديوان'),
+                              ),
+                              PopupMenuItem(
+                                value: 'delete',
+                                child: Text('حذف الديوان'),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -117,6 +141,47 @@ class MainAdminHomeScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: const Text('إضافة ديوان'),
       ),
+    );
+  }
+}
+
+Future<void> _confirmDeleteHall(
+  BuildContext context,
+  WidgetRef ref,
+  Hall hall,
+) async {
+  final shouldDelete = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('حذف الديوان؟'),
+      content: Text(
+        'سيتم حذف ${hall.nameAr} ومناسباته وحساب المسؤول الفرعي المرتبط به.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext, false),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(dialogContext, true),
+          child: const Text('حذف'),
+        ),
+      ],
+    ),
+  );
+  if (shouldDelete != true || !context.mounted) return;
+
+  try {
+    await ref.read(createdHallsProvider.notifier).deleteHall(hall.id);
+    ref.invalidate(mainAdminHallsProvider);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تم حذف الديوان بنجاح')),
+    );
+  } catch (_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('تعذّر حذف الديوان. حاول مرة أخرى.')),
     );
   }
 }

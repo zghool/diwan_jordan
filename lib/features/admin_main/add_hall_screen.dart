@@ -5,13 +5,16 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/widgets/hall_map_widget.dart';
+import '../../data/admin_halls_provider.dart';
 import '../../data/models/app_user.dart';
 import '../../data/models/governorate.dart';
 import '../../data/models/hall.dart';
 import '../../data/providers.dart';
 
 class AddHallScreen extends ConsumerStatefulWidget {
-  const AddHallScreen({super.key});
+  const AddHallScreen({this.hall, super.key});
+
+  final Hall? hall;
 
   @override
   ConsumerState<AddHallScreen> createState() => _AddHallScreenState();
@@ -33,6 +36,23 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
   double? _lat = 32.33326;
   double? _lng = 35.75279;
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final hall = widget.hall;
+    if (hall == null) return;
+    _nameController.text = hall.nameAr;
+    _addressController.text = hall.address;
+    _sizeController.text = hall.sizeSqm.toString();
+    _capacityController.text = hall.capacity.toString();
+    _phoneController.text = hall.phone;
+    _emailController.text = hall.email;
+    _governorateId = hall.governorateId;
+    _subRegionId = hall.subRegionId;
+    _lat = hall.lat;
+    _lng = hall.lng;
+  }
 
   @override
   void dispose() {
@@ -59,16 +79,26 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
     }
 
     setState(() => _isSaving = true);
-    final hallId = 'hall-${DateTime.now().microsecondsSinceEpoch}';
+    final existingHall = widget.hall;
+    final hallId = existingHall?.id ??
+        'hall-${DateTime.now().microsecondsSinceEpoch}';
     try {
-      final subAdmin = await ref
-          .read(authRepositoryProvider)
-          .createSubAdmin(
-            username: _subAdminUsernameController.text.trim(),
-            password: _subAdminPasswordController.text,
-            hallId: hallId,
-          );
-      await ref.read(userRepositoryProvider).createUser(subAdmin);
+      String? subAdminId = existingHall?.subAdminId;
+      if (existingHall == null) {
+        final subAdmin = await ref
+            .read(authRepositoryProvider)
+            .createSubAdmin(
+              username: _subAdminUsernameController.text.trim(),
+              password: _subAdminPasswordController.text,
+              hallId: hallId,
+            );
+        subAdminId = subAdmin.id;
+        await ref.read(userRepositoryProvider).createUser(subAdmin);
+        ref.read(createdSubAdminUsersProvider.notifier).state = [
+          ...ref.read(createdSubAdminUsersProvider),
+          subAdmin,
+        ];
+      }
       final hall = Hall(
         id: hallId,
         nameAr: _nameController.text.trim(),
@@ -79,23 +109,35 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
         lng: _lng!,
         sizeSqm: double.parse(_latinDigits(_sizeController.text.trim())),
         capacity: int.parse(_latinDigits(_capacityController.text.trim())),
-        subAdminId: subAdmin.id,
+        subAdminId: subAdminId,
         phone: _phoneController.text.trim(),
         email: _emailController.text.trim(),
+        imageUrl: existingHall?.imageUrl,
       );
-      await ref.read(createdHallsProvider.notifier).addHall(hall);
-      ref.read(createdSubAdminUsersProvider.notifier).state = [
-        ...ref.read(createdSubAdminUsersProvider),
-        subAdmin,
-      ];
+      if (existingHall == null) {
+        await ref.read(createdHallsProvider.notifier).addHall(hall);
+      } else {
+        await ref.read(createdHallsProvider.notifier).updateHall(hall);
+      }
+      ref.invalidate(mainAdminHallsProvider);
 
       if (!mounted) return;
-      _showMessage('تمت إضافة الديوان بنجاح');
+      _showMessage(
+        existingHall == null
+            ? 'تمت إضافة الديوان بنجاح'
+            : 'تم تحديث بيانات الديوان بنجاح',
+      );
       context.go('/admin/main');
     } on StateError catch (error) {
       if (mounted) _showMessage(error.message);
     } catch (_) {
-      if (mounted) _showMessage('تعذّر إضافة الديوان. يرجى المحاولة مرة أخرى.');
+      if (mounted) {
+        _showMessage(
+          existingHall == null
+              ? 'تعذّر إضافة الديوان. يرجى المحاولة مرة أخرى.'
+              : 'تعذّر تحديث بيانات الديوان. حاول مرة أخرى.',
+        );
+      }
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -242,7 +284,11 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
     final user = ref.watch(currentUserProvider);
     if (user?.role != UserRole.mainAdmin) {
       return Scaffold(
-        appBar: AppBar(title: const Text('إضافة ديوان')),
+        appBar: AppBar(
+          title: Text(
+            widget.hall == null ? 'إضافة ديوان' : 'تعديل بيانات الديوان',
+          ),
+        ),
         body: const Center(
           child: Text('ليس لديك صلاحية الوصول إلى هذه الصفحة.'),
         ),
@@ -250,7 +296,9 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('إضافة ديوان')),
+      appBar: AppBar(
+        title: Text(widget.hall == null ? 'إضافة ديوان' : 'تعديل بيانات الديوان'),
+      ),
       body: ref
           .watch(governoratesProvider)
           .when(
@@ -320,19 +368,21 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
                         return null;
                       },
                     ),
-                    _textField(
-                      controller: _subAdminUsernameController,
-                      label: 'اسم مستخدم المسؤول الفرعي',
-                      textDirection: TextDirection.ltr,
-                      validator: (value) => _required(value, 'اسم المستخدم'),
-                    ),
-                    _textField(
-                      controller: _subAdminPasswordController,
-                      label: 'كلمة مرور المسؤول الفرعي',
-                      obscureText: true,
-                      textDirection: TextDirection.ltr,
-                      validator: (value) => _required(value, 'كلمة المرور'),
-                    ),
+                    if (widget.hall == null) ...[
+                      _textField(
+                        controller: _subAdminUsernameController,
+                        label: 'اسم مستخدم المسؤول الفرعي',
+                        textDirection: TextDirection.ltr,
+                        validator: (value) => _required(value, 'اسم المستخدم'),
+                      ),
+                      _textField(
+                        controller: _subAdminPasswordController,
+                        label: 'كلمة مرور المسؤول الفرعي',
+                        obscureText: true,
+                        textDirection: TextDirection.ltr,
+                        validator: (value) => _required(value, 'كلمة المرور'),
+                      ),
+                    ],
                     const SizedBox(height: 4),
                     Text(
                       'موقع الديوان',
@@ -371,7 +421,11 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
                               dimension: 22,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('حفظ الديوان'),
+                          : Text(
+                              widget.hall == null
+                                  ? 'حفظ الديوان'
+                                  : 'حفظ التعديلات',
+                            ),
                     ),
                   ],
                 ),
@@ -380,4 +434,27 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
           ),
     );
   }
+}
+
+class EditHallRouteScreen extends ConsumerWidget {
+  const EditHallRouteScreen({required this.hallId, super.key});
+
+  final String hallId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ref
+      .watch(hallByIdProvider(hallId))
+      .when(
+        loading: () => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+        error: (error, stackTrace) => const Scaffold(
+          body: Center(child: Text('تعذّر تحميل بيانات الديوان.')),
+        ),
+        data: (hall) => hall == null
+            ? const Scaffold(
+                body: Center(child: Text('لم يتم العثور على الديوان.')),
+              )
+            : AddHallScreen(hall: hall),
+      );
 }

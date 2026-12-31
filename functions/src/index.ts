@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
 import {
   DocumentReference,
   FieldValue,
@@ -10,11 +11,47 @@ import {
   getMessaging,
   MulticastMessage,
 } from 'firebase-admin/messaging';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import {
+  onDocumentCreated,
+  onDocumentDeleted,
+} from 'firebase-functions/v2/firestore';
 
 initializeApp();
 const db = getFirestore();
 const messaging = getMessaging();
+
+export const cleanupDeletedHall = onDocumentDeleted(
+  { document: 'halls/{hallId}', region: 'me-central1' },
+  async (event) => {
+    const hall = event.data?.data();
+    if (!hall) return;
+
+    const hallId = event.params.hallId;
+    const eventSnapshot = await db
+      .collection('events')
+      .where('hallId', '==', hallId)
+      .get();
+    for (let start = 0; start < eventSnapshot.docs.length; start += 450) {
+      const batch = db.batch();
+      for (const eventDocument of eventSnapshot.docs.slice(start, start + 450)) {
+        batch.delete(eventDocument.ref);
+      }
+      await batch.commit();
+    }
+
+    const subAdminId = typeof hall.subAdminId === 'string'
+      ? hall.subAdminId.trim()
+      : '';
+    if (!subAdminId) return;
+
+    await db.collection('users').doc(subAdminId).delete();
+    try {
+      await getAuth().deleteUser(subAdminId);
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'auth/user-not-found') throw error;
+    }
+  },
+);
 
 function normalizedId(value: unknown): string | null {
   if (typeof value !== 'string') return null;
