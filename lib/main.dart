@@ -21,7 +21,19 @@ Future<void> main() async {
     FirebaseFirestore.instance,
     FirebaseAuth.instance,
   );
-  await activeNotificationService!.initialize();
+  // Notification setup must not prevent the app from opening on devices where
+  // notification services are unavailable or restricted.
+  try {
+    await activeNotificationService!.initialize();
+  } catch (error, stackTrace) {
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'notification initialization',
+      ),
+    );
+  }
   runApp(const ProviderScope(child: DiwanJordanApp()));
 }
 

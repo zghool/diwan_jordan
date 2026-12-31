@@ -27,7 +27,30 @@ class WorkerManagementScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('إدارة مقدمي الخدمات')),
+      appBar: AppBar(
+        title: const Text('إدارة مقدمي الخدمات'),
+        leading: IconButton(
+          tooltip: 'العودة إلى الإدارة الرئيسية',
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.go('/admin/main'),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'تسجيل الخروج',
+            icon: const Icon(Icons.logout),
+            onPressed: () async {
+              try {
+                await ref.read(authRepositoryProvider).signOut();
+              } finally {
+                if (context.mounted) {
+                  ref.read(currentUserProvider.notifier).state = null;
+                  context.go('/');
+                }
+              }
+            },
+          ),
+        ],
+      ),
       body: ref.watch(workersProvider).when(
         loading: () => const Center(
           child: Column(

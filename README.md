@@ -1,24 +1,16 @@
-# diwan_jordan
+# Diwan Jordan
 
-## Event notifications
+Arabic Flutter app for discovering diwan halls, local service providers, and hall events. It includes guest, main-admin, and subadmin flows backed by Firebase Authentication, Cloud Firestore, Cloud Messaging, and Google Maps.
 
-Guest region selections use Firebase anonymous authentication so the FCM token
-and selected subregion can be stored in `users/{uid}`. Enable the Anonymous
-provider in Firebase Authentication before releasing this flow. Deploy the
-Firestore rules and Cloud Function with `firebase deploy --only firestore:rules,functions`.
+## Project documentation
 
-A new Flutter project.
+Read [PROJECT_GUIDE.md](PROJECT_GUIDE.md) first. It documents the app's features, routes, architecture, Firestore collections, role permissions, setup/deploy commands, and the files to edit for common changes.
 
-## Getting Started
+## Run locally
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+For Android Maps setup, Firebase requirements, and Cloud Functions deployment, follow the setup section in [PROJECT_GUIDE.md](PROJECT_GUIDE.md).
