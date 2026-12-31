@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-const _jordanCenter = LatLng(31.5, 36.0);
+const _ajlounCenter = LatLng(32.33326, 35.75279);
 
 class HallMapWidget extends StatefulWidget {
   const HallMapWidget({
@@ -20,29 +22,17 @@ class HallMapWidget extends StatefulWidget {
 }
 
 class _HallMapWidgetState extends State<HallMapWidget> {
-  GoogleMapController? _controller;
-
-  Future<void> _pan(double x, double y) async {
-    await _controller?.animateCamera(CameraUpdate.scrollBy(x, y));
-  }
-
-  Future<void> _zoom(bool inwards) async {
-    await _controller?.animateCamera(
-      inwards ? CameraUpdate.zoomIn() : CameraUpdate.zoomOut(),
-    );
-  }
+  LatLng? _cameraTarget;
 
   @override
   Widget build(BuildContext context) {
-    final target = widget.position ?? _jordanCenter;
-    final markers = widget.position == null
+    final target = widget.position ?? _ajlounCenter;
+    final markers = widget.interactive || widget.position == null
         ? <Marker>{}
         : {
             Marker(
               markerId: const MarkerId('hall_location'),
               position: widget.position!,
-              draggable: widget.interactive,
-              onDragEnd: widget.onPositionChanged,
             ),
           };
 
@@ -54,100 +44,46 @@ class _HallMapWidgetState extends State<HallMapWidget> {
             child: GoogleMap(
               initialCameraPosition: CameraPosition(
                 target: target,
-                zoom: widget.interactive ? 8 : 14,
+                zoom: widget.interactive ? 16 : 14,
               ),
               markers: markers,
-              onMapCreated: (controller) => _controller = controller,
-              onTap: widget.interactive ? widget.onPositionChanged : null,
+              onCameraMove: (cameraPosition) {
+                _cameraTarget = cameraPosition.target;
+              },
+              onCameraIdle: () {
+                if (widget.interactive) {
+                  widget.onPositionChanged?.call(_cameraTarget ?? target);
+                }
+              },
               zoomControlsEnabled: false,
               myLocationButtonEnabled: false,
               mapToolbarEnabled: !widget.interactive,
               compassEnabled: true,
               scrollGesturesEnabled: true,
               zoomGesturesEnabled: true,
+              gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                Factory<OneSequenceGestureRecognizer>(
+                  () => EagerGestureRecognizer(),
+                ),
+              },
             ),
           ),
-          if (widget.interactive) _navigationControls(),
+          if (widget.interactive)
+            IgnorePointer(
+              child: Center(
+                child: Transform.translate(
+                  offset: const Offset(0, -20),
+                  child: const Icon(
+                    Icons.location_on,
+                    color: Colors.red,
+                    size: 44,
+                    shadows: [Shadow(color: Colors.black38, blurRadius: 4)],
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
   }
-
-  Widget _navigationControls() => PositionedDirectional(
-    end: 8,
-    bottom: 8,
-    child: Material(
-      color: Colors.white,
-      elevation: 3,
-      borderRadius: BorderRadius.circular(12),
-      child: Padding(
-        padding: const EdgeInsets.all(2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _directionButton(
-              tooltip: 'شمال',
-              icon: Icons.keyboard_arrow_up,
-              onPressed: () => _pan(0, -100),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _directionButton(
-                  tooltip: 'غرب',
-                  icon: Icons.keyboard_arrow_left,
-                  onPressed: () => _pan(-100, 0),
-                ),
-                _directionButton(
-                  tooltip: 'شرق',
-                  icon: Icons.keyboard_arrow_right,
-                  onPressed: () => _pan(100, 0),
-                ),
-              ],
-            ),
-            _directionButton(
-              tooltip: 'جنوب',
-              icon: Icons.keyboard_arrow_down,
-              onPressed: () => _pan(0, 100),
-            ),
-            const SizedBox(
-              width: 70,
-              child: Divider(height: 1, indent: 6, endIndent: 6),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _directionButton(
-                  tooltip: 'تقريب',
-                  icon: Icons.add,
-                  onPressed: () => _zoom(true),
-                ),
-                _directionButton(
-                  tooltip: 'إبعاد',
-                  icon: Icons.remove,
-                  onPressed: () => _zoom(false),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-
-  Widget _directionButton({
-    required String tooltip,
-    required IconData icon,
-    required VoidCallback onPressed,
-  }) => SizedBox(
-    width: 38,
-    height: 38,
-    child: IconButton(
-      tooltip: tooltip,
-      padding: EdgeInsets.zero,
-      iconSize: 22,
-      onPressed: onPressed,
-      icon: Icon(icon),
-    ),
-  );
 }

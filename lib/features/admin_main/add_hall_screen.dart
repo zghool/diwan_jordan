@@ -30,8 +30,8 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
 
   String? _governorateId;
   String? _subRegionId;
-  double? _lat;
-  double? _lng;
+  double? _lat = 32.33326;
+  double? _lng = 35.75279;
   bool _isSaving = false;
 
   @override
@@ -54,7 +54,7 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
       return;
     }
     if (_lat == null || _lng == null) {
-      _showMessage('يرجى استخدام الموقع التجريبي');
+      _showMessage('يرجى تحريك الخريطة لاختيار موقع الديوان');
       return;
     }
 
@@ -352,11 +352,12 @@ class _AddHallScreenState extends ConsumerState<AddHallScreen> {
                         }),
                       ),
                     ),
-                    if (_lat == null)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 6),
-                        child: Text('لم يتم تحديد موقع بعد'),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 6),
+                      child: Text(
+                        'حرّك الخريطة حتى يظهر الموقع المطلوب تحت المؤشر.',
                       ),
+                    ),
                     const SizedBox(height: 18),
                     FilledButton(
                       onPressed: _isSaving ? null : _submit,
